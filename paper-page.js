@@ -6,12 +6,14 @@ try { used = JSON.parse(localStorage.usedQuestions || '[]'); } catch {}
 $('lesson').innerHTML = '<option value="">كل الدروس</option>' + Paper.LESSONS.map((l, i) => `<option value="${i}">${l.title}</option>`).join('');
 
 subjectPicker($('subject'));
-// غير لغتي أول متوسط: الدروس من فهرس المعلم، والأسئلة يكتبها الذكاء
-const TOC = Books.get(me);
-if (!isOurs()) {
-  $('intro').innerHTML = 'اطلب بكلامك أي درس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث».' + (TOC.length ? ' أو اختر من دروس كتابك:' : ' لتختار دروسك من قائمة، <a href="lesson.html">صوّر فهرس كتابك</a> مرة واحدة.');
-  $('lesson').innerHTML = TOC.map(t => `<option>${esc(t)}</option>`).join(''); $('make').textContent = 'اكتب الورقة';
-  for (const id of ['kind', 'level', 'lesson', 'type', 'make']) $(id).hidden = !TOC.length;
+// غير لغتي أول متوسط: الدروس من كتاب الوزارة، والأسئلة يكتبها الذكاء
+let UNITS = [];
+async function lessons(n) {
+  let book = { units: [] }; try { book = await Books.load(me, n); } catch {}
+  UNITS = book.units; const week = Books.now(me, book, TermPlan, today);
+  $('lesson').innerHTML = UNITS.map(([u, ls], i) => `<optgroup label="${esc(u || 'الدروس')}">${ls.length > 1 ? `<option value="u${i}">${esc(u ? 'كل دروس ' + u : 'كل الدروس')}</option>` : ''}${ls.map(t => `<option${t === week[0] ? ' selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>`).join('');
+  $('term').hidden = (book.terms?.length || 0) < 2; $('term').value = book.n; $('make').textContent = 'اكتب الورقة';
+  for (const id of ['kind', 'level', 'lesson', 'type', 'make']) $(id).hidden = !UNITS.length;
 }
 const today = Brain.context(me, TermPlan).today.slice(-10), region = me.region || 'west';
 $('date').value = TermPlan.schoolDay(today, region);
@@ -57,11 +59,11 @@ function make(r, spoken, note = '') {
 }
 const fromForm = () => ({ kind: $('kind').value, level: +$('level').value, lessons: $('lesson').value === '' ? [] : [+$('lesson').value], types: $('type').value ? [$('type').value] : [], count: null });
 let busy = false, last = '';
-async function ask(t, fresh) {
+async function ask(t, fresh, lib) {
   if (busy) return; busy = true; last = t; $('say').textContent = 'أكتب الأسئلة الآن. الاختبار الطويل قد يأخذ دقيقة.'; $('sheet').classList.add('wait');
   try {
     // الورقة الحالية تُرسل مع الطلب ليعدّل عليها: «خله أصعب»، «غيّر السؤال الثالث»
-    const p = await Brain.paper(t, Brain.context(me, TermPlan), fresh ? null : paper);
+    const p = await Brain.paper(t, Brain.context(me, TermPlan), fresh ? null : paper, lib);
     req = null; p.round = Paper.scope(t, 0).round;
     show(p, p.say + (p.dropped ? ` حذفت ${ar(p.dropped)} فقرة لم تكن سليمة.` : '') + byGender(' كتبها الذكاء، فراجعها قبل الطباعة.', ' كتبها الذكاء، فراجعيها قبل الطباعة.'), true);
   } catch (e) {
@@ -72,7 +74,11 @@ async function ask(t, fresh) {
   } finally { busy = false; $('sheet').classList.remove('wait'); }
 }
 const pickText = id => $(id).selectedOptions[0].textContent;
-$('make').onclick = () => isOurs() ? make(fromForm()) : ask(`${$('kind').value === 'sheet' ? 'ورقة عمل' : 'اختبار قصير'} عن درس «${pickText('lesson')}»، المستوى ${pickText('level')}` + ($('type').value ? `، الأسئلة ${pickText('type')} فقط` : ''), true);
+const wanted = () => {
+  const u = UNITS[/^u\d+$/.test($('lesson').value) ? +$('lesson').value.slice(1) : -1], about = u ? `${u[0] ? `«${u[0]}» و` : ''}دروسه: ${u[1].join('، ').slice(0, 1200)}` : `درس «${pickText('lesson')}»`;
+  return `${$('kind').value === 'sheet' ? 'ورقة عمل' : 'اختبار قصير'} عن ${about}، المستوى ${pickText('level')}` + ($('type').value ? `، الأسئلة ${pickText('type')} فقط` : '');
+};
+$('make').onclick = () => isOurs() ? make(fromForm()) : ask(wanted(), true, 1);
 $('again').onclick = () => req ? make(req) : ask(last + '\nاكتب أسئلة مختلفة عن الورقة الحالية.');
 $('date').onchange = $('minutes').onchange = render;
 $('scope').onchange = e => { paper.scope = e.target.value; $('minutes').value = MINUTES[paper.scope]; render(); };
@@ -95,4 +101,7 @@ $('copy').onclick = async () => {
 };
 commandBar(t => ask(t));
 let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {}
-if (h === 'sheet' || h === 'exam') $('kind').value = h; else if (h) ask(h, true);
+const fast = h === 'sheet' || h === 'exam'; if (fast) $('kind').value = h; else if (h) ask(h, true);
+// من بطاقة الرئيسية: تُكتب ورقة درس الأسبوع فوراً
+$('term').onchange = () => lessons(+$('term').value);
+if (!isOurs()) lessons(Books.termNow(TermPlan, today, region)).then(() => { if (fast && UNITS.length) $('make').click(); }); else if (fast) $('make').click();

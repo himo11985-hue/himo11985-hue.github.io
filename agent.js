@@ -27,12 +27,6 @@
     if (has(/تحضير|حضر|خطه|درس|دروس/)) return { do: 'prep' };
     return { do: null };
   }
-  // حصص مادة المعلم وصفه من جدول مدرستي الأسبوعي، بصيغة «اليوم-الحصة»
-  const plain = s => (s || '').replace(/[أإآ]/g, 'ا').replace(/^الصف /, '').trim();
-  function slots(lessons, subject, grade) {
-    const mine = /لغتي|الكفايات اللغوية/.test(subject) ? 'اللغة العربية' : plain(subject);
-    return lessons.filter(l => plain(l.grade) === plain(grade) && (mine.includes(plain(l.subject)) || plain(l.subject).includes(mine))).map(l => l.d + '-' + l.n);
-  }
   // بيانات مدرستي من الحافظة: يقبل الشكل المعروف فقط
   function unpack(text) {
     let d; try { d = JSON.parse(text); } catch { return null; }
@@ -42,6 +36,6 @@
     const roster = {}; for (const [g, list] of Object.entries(d.roster || {})) if (str(g) && Array.isArray(list)) { const names = list.filter(str).slice(0, 400); if (names.length) roster[g] = names; }
     return lessons.length || Object.keys(roster).length ? { lessons, roster } : null;
   }
-  const api = { slots, unpack, WEEK, ORD, period, current, next, intent };
+  const api = { unpack, WEEK, ORD, period, current, next, intent };
   if (typeof module !== 'undefined') module.exports = api; else root.Agent = api;
 })(this);

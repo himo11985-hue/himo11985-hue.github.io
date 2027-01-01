@@ -5,19 +5,13 @@
 <main>
   <h1>تحضير الدروس</h1>
   <p class="soft" id="about"></p>
-  <div class="two no-print" id="subject"></div>
-  <details class="no-print" id="book"><summary><h2>دروس كتابي</h2><p class="soft" id="bookinfo"></p></summary><div class="body">
-    <div id="toc"></div>
-    <div id="bookedit">
-      <p>صوّر صفحة الفهرس من كتابك، وأنقل لك عناوين الدروس. الفهرس الطويل يحتاج أكثر من صورة.</p>
-      <div class="tabs"><label class="btn go file">صوّر الفهرس<input id="photo" type="file" accept="image/*"></label></div>
-      <label>الدروس، كل درس في سطر <textarea id="names"></textarea></label>
-      <p><button id="savebook">احفظ الدروس</button></p>
-    </div>
-    <p><button id="editbook" hidden>عدّل القائمة</button></p>
-  </div></details>
+  <div id="subject"></div>
+  <div class="tabs no-print" id="terms" role="group" aria-label="الفصل الدراسي" hidden></div>
   <div class="tabs" id="tools" hidden><button id="print">اطبع أو احفظ PDF</button></div>
   <div id="view"></div>
+  <section class="no-print" id="book"><h2>كل دروس الكتاب</h2><p class="soft" id="bookinfo"></p><div id="toc"></div>
+    <details><summary><h2>كتابي مختلف</h2><p class="soft">عدّل أسماء الدروس أو ترتيبها</p></summary><div class="body"><label>الدروس، كل درس في سطر <textarea id="names"></textarea></label><p><button id="savebook">احفظ التعديل</button> <button id="resetbook">أعد الجاهزة</button></p></div></details>
+  </section>
 </main>
 <footer class="bar"><div>
   <p id="say" role="status"></p>

@@ -31,17 +31,17 @@ $('enter').onclick = () => {
 
 function state() {
   let n = 0; try { n = Object.values(JSON.parse(localStorage.register || '{}').classes || {}).filter(c => c.names.length).length + Object.keys(JSON.parse(localStorage.roster || '{}')).length; } catch {}
-  const s = me.slots?.length;
+  const s = Object.keys(me.table).length;
   $('state').textContent = s || n ? `وصل إلى التطبيق: ${[s && `${s} حصة في الأسبوع`, n && `أسماء ${n} من الفصول`].filter(Boolean).join('، ')}.` : 'أربع خطوات، وكلها من جوالك.';
 }
-function take(text) {
+async function take(text) {
   const d = Agent.unpack(text); if (!d) { note('هذه ليست بيانات مدرستي. انسخها من زر المساعد أولاً.'); return; }
-  const slots = Agent.slots(d.lessons, me.subject, me.grade), got = [];
-  if (slots.length) { me.slots = slots; Profile.save(me); got.push(`${slots.length} حصة`); }
+  const got = []; let found;
+  try { found = Books.adopt(d.lessons, await Books.subjects()); } catch { note('راجع الاتصال ثم أعد المحاولة.'); return; }
+  if (found.teach.length) { Object.assign(me, found); useClass(me.teach.find(t => classKey(t) === classKey(me)) || me.teach[0]); got.push(`${Object.keys(me.table).length} حصة في ${me.teach.length} من المواد والصفوف`); }
   const names = Object.values(d.roster).flat().length;
   if (names) { try { localStorage.roster = JSON.stringify(d.roster); } catch { note('ذاكرة المتصفح ممتلئة، فلم تُحفظ الأسماء.'); return; } got.push(`${names} اسماً`); }
-  const miss = d.lessons.length && !slots.length ? ' لا توجد في الجدول حصص لمادتك وصفك، فراجعهما في بياناتك.' : '';
-  note((got.length ? `وصلت: ${got.join(' و')}.` : 'وصل الجدول.') + miss);
+  note((got.length ? `وصلت: ${got.join(' و')}.` : 'وصل الجدول.'));
   $('box').value = ''; $('manual').hidden = true; state();
 }
 $('paste').onclick = async () => {

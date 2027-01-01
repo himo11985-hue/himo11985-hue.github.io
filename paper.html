@@ -5,11 +5,12 @@
 <main>
   <div class="no-print">
     <h1>الاختبارات وأوراق العمل</h1>
-    <p class="soft" id="intro">اطلب بكلامك أي مادة ودرس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث». أو اختر من البنك الجاهز للغتي أول متوسط:</p>
-    <div class="two" id="subject"></div>
+    <p class="soft" id="intro">اطلب بكلامك أي درس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث». أو اختر الدرس:</p>
+    <div id="subject"></div>
     <div class="tabs">
       <select id="kind" aria-label="النوع"><option value="sheet">ورقة عمل</option><option value="exam">اختبار</option></select>
       <select id="level" aria-label="المستوى"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select>
+      <select id="term" aria-label="الفصل الدراسي" hidden><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option></select>
       <select id="lesson" aria-label="الدرس"></select>
       <select id="type" aria-label="نوع الأسئلة"><option value="">كل الأنواع</option><option value="tf">صح وخطأ</option><option value="mcq">اختيارات</option><option value="essay">مقالي</option></select>
       <button class="go" id="make">جهّز من البنك</button>

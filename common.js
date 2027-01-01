@@ -4,20 +4,27 @@ const Profile = {
   save(p) {
     try { localStorage.profile = JSON.stringify(p); } catch {}
     // ليصل إلى المساعد داخل صفحات مدرستي
-    if (globalThis.chrome?.storage) chrome.storage.local.set({ profile: { gender: p.gender, students: p.students, region: p.region, auto: p.auto, subject: p.subject, grade: p.grade, slots: p.slots } });
+    if (globalThis.chrome?.storage) chrome.storage.local.set({ profile: { gender: p.gender, students: p.students, region: p.region, auto: p.auto, subject: p.subject, grade: p.grade, slots: p.slots, teach: p.teach } });
   }
 };
 const me = Profile.load();
 const byGender = (m, f) => me.gender === 'f' ? f : m;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-// اقتراحات فقط: خانة المادة تقبل أي مادة أخرى
-const SUBJECTS = ['القرآن الكريم والدراسات الإسلامية', 'لغتي الخالدة', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'اللغة الإنجليزية', 'اللغة الصينية', 'المهارات الرقمية', 'التربية الفنية', 'المهارات الحياتية والأسرية', 'التربية البدنية والدفاع عن النفس', 'التجويد', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الكفايات اللغوية', 'لغتي', 'القرآن الكريم', 'التوحيد', 'الفقه', 'الحديث', 'التفسير', 'علوم الأرض والفضاء', 'علم البيئة', 'الإحصاء', 'التقنية الرقمية', 'الذكاء الاصطناعي', 'التاريخ', 'الجغرافيا', 'التفكير الناقد', 'الإدارة المالية', 'القانون', 'علم النفس', 'اللياقة والثقافة الصحية', 'الدراسات الأدبية'];
-const GRADES = ['رياض الأطفال', ...['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'].map(x => x + ' الابتدائي'), ...['الأول', 'الثاني', 'الثالث'].map(x => x + ' المتوسط'), ...['الأول', 'الثاني', 'الثالث'].map(x => x + ' الثانوي')];
-// تبديل المادة والصف من أي شاشة، لمن يدرّس أكثر من مادة أو صف
+const GRADES = [...['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'].map(x => x + ' الابتدائي'), ...['الأول', 'الثاني', 'الثالث'].map(x => x + ' المتوسط'), ...['الأول', 'الثاني', 'الثالث'].map(x => x + ' الثانوي'), 'رياض الأطفال'];
+// مواد المعلم وصفوفه في me.teach، وحصصه في me.table. والمادة المفتوحة الآن في me.subject وme.grade
+const classKey = x => x.subject + '|' + x.grade;
+if (me.subject && !me.teach?.length) me.teach = [{ subject: me.subject, grade: me.grade || 'الأول المتوسط' }];
+me.teach ||= []; me.table ||= Object.fromEntries((me.slots || []).map(s => [s, classKey(me)]));
+const mySlots = () => { me.slots = Object.keys(me.table).filter(s => me.table[s] === classKey(me)); };
+function useClass(x) { me.subject = x.subject; me.grade = x.grade; mySlots(); Profile.save(me); }
+// مثل «رياضيات ١م»، لخانات الجدول الضيقة
+const shortClass = k => { const [s, g] = k.split('|'), n = GRADES.indexOf(g), many = new Set(me.teach.map(t => t.subject)).size > 1, w = s.replace(/^ال/, '').split(' ')[0]; return (many ? w + ' ' : '') + (n < 0 || n > 11 ? 'روضة' : '١٢٣٤٥٦١٢٣١٢٣'[n] + (n < 6 ? 'ب' : n < 9 ? 'م' : 'ث')); };
+// التبديل بين مواد المعلم من أي شاشة
 function subjectPicker(box) {
-  box.innerHTML = `<label>المادة <input id="subj" list="subjlist" value="${esc(me.subject)}"></label><datalist id="subjlist">${SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist><label>الصف <select id="grd">${GRADES.map(s => `<option${s === (me.grade || 'الأول المتوسط') ? ' selected' : ''}>${s}</option>`).join('')}</select></label>`;
-  box.onchange = () => { const s = document.getElementById('subj').value.trim(); if (!s) return; me.subject = s; me.grade = document.getElementById('grd').value; Profile.save(me); location.reload(); };
+  box.className = 'tabs no-print'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'موادي وصفوفي');
+  box.innerHTML = me.teach.length > 1 ? me.teach.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${classKey(t) === classKey(me)}"${classKey(t) === classKey(me) ? ' class="on"' : ''}>${esc(t.subject)}، ${esc(t.grade)}</button>`).join('') : ''; box.hidden = me.teach.length < 2;
+  box.onclick = e => { const t = me.teach[e.target.dataset.i]; if (!t) return; useClass(t); history.replaceState(null, '', location.pathname); location.reload(); };
 }
 const isOurs = () => me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط'; // المنهج المبني كاملاً
 // يصغّر صورة الكاميرا قبل حفظها أو إرسالها
@@ -42,7 +49,7 @@ const ICON = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/><
 for (const h of document.querySelectorAll('main h1')) {
   if (h.closest('.hero')) continue;
   const b = document.createElement('header'), now = new Date(), d = o => now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-arab', o), row = (k, v) => `<div><dt>${k}:</dt><dd>${esc(v)}</dd></div>`;
-  b.className = 'board'; b.innerHTML = `<dl>${row('اليوم', d({ weekday: 'long' }))}${row('التاريخ', d({ day: 'numeric', month: 'numeric', year: 'numeric' }))}${h.id !== 'hello' && me.subject ? row('المادة', me.subject) : ''}</dl>`;
+  b.className = 'board'; b.innerHTML = `<dl>${row('اليوم', d({ weekday: 'long' }))}${row('التاريخ', d({ day: 'numeric', month: 'numeric', year: 'numeric' }))}${h.id !== 'hello' && me.subject ? row('المادة', `${me.subject}، ${me.grade}`) : ''}</dl>`;
   h.before(b); b.append(h); while (b.nextElementSibling?.matches('p.soft')) b.append(b.nextElementSibling);
 }
 

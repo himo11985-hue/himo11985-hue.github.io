@@ -66,8 +66,15 @@
       if (new Date(t).getUTCDay() < 5 && !off && !(x.n === 2 && d < x.start2)) return d;
     }
   }
+  // أيام الدراسة في الفصل n من العام نفسه
+  function days(date, region = 'west', n) {
+    const t = term(date, region), y = +date.slice(0, 4) - (date.slice(5) < '08-01' ? 1 : 0), cal = y === 2026 && CALENDARS[region];
+    const from = n === 2 ? t.start2 : y + '-08-23', to = n === 2 ? (cal ? cal.end : y + 1 + '-06-24') : t.n === 1 ? t.end : MID[y]?.[0] || y + 1 + '-01-07', out = [];
+    for (let d = Date.parse(from); d <= Date.parse(to); d += DAY) { const x = iso(d); if (new Date(d).getUTCDay() < 5 && !(n === 2 && cal && cal.off.some(([a, b]) => x >= a && x <= b))) out.push(x); }
+    return out;
+  }
   const nearFinal = (date, region) => { const left = (Date.parse(term(date, region).end) - Date.parse(date)) / DAY; return left >= 0 && left <= 21; };
 
-  const api = { hijri, term, schoolDay, nearFinal, CALENDARS, BOOK2, LESSONS, plan, weekOf };
+  const api = { hijri, term, days, schoolDay, nearFinal, CALENDARS, BOOK2, LESSONS, plan, weekOf };
   if (typeof module !== 'undefined') module.exports = api; else root.TermPlan = api;
 })(globalThis);

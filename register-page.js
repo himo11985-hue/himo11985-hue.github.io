@@ -11,10 +11,10 @@ const day = d => new Date(d + 'T12:00:00').toLocaleDateString('ar-SA-u-ca-gregor
 function classes(now) {
   const all = Object.keys(db.classes);
   $('grade').innerHTML = all.map(c => `<option>${esc(c)}</option>`).join('') || '<option value="">لا يوجد فصل بعد</option>';
-  const want = now || db.last || me.grade; if (all.includes(want)) $('grade').value = want;
+  const want = now || me.grade || db.last; if (all.includes(want)) $('grade').value = want;
   $('grades').innerHTML = all.map(c => `<option value="${esc(c)}">`).join('');
   $('cname').value = $('grade').value || me.grade || ''; $('names').value = names().join('\n');
-  if (!all.length) $('edit').open = true;
+  $('edit').open = !names().length;
   render();
 }
 function render() {
@@ -95,6 +95,7 @@ $('save').onclick = () => {
   // من مدرستي: يضيف الجديد ولا يحذف ما كتبه المعلم
   for (const [k, list] of Object.entries(s.roster || {})) { const c = Register.grade(k); db.classes[c] = { log: {}, ...db.classes[c], names: [...new Set([...(db.classes[c]?.names || []), ...list])] }; }
   if (s.roster && save()) { delete localStorage.roster; await globalThis.chrome?.storage?.local.remove('roster'); }
+  for (const t of me.teach) db.classes[t.grade] ||= { log: {}, names: [] };
   const cmd = sessionStorage.cmd || s.cmd; delete sessionStorage.cmd; if (s.cmd) chrome.storage.local.remove('cmd');
   classes(); if (names().length) $('say').textContent = 'قل مثلاً: أحمد شارك وفهد ما حل الواجب.';
   if (cmd && names().length && !/^\s*(افتح|ورني|وريني|سجل الطلاب|سجل الطالبات)/.test(cmd)) ask(cmd);
