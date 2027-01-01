@@ -17,7 +17,7 @@ const ICON = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/><
   const here = location.pathname.split('/').pop() || 'home.html', nav = document.createElement('nav');
   nav.className = 'dock'; nav.setAttribute('aria-label', 'الأقسام');
   nav.innerHTML = [['home', 'اليوم', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['week', 'التحضير', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'], ['paper', 'الأوراق', 'M6 3h9l4 4v14H6zM9 12h7M9 16h7'], ['register', 'السجل', 'M4 5h16v14H4zM4 10h16M10 5v14'], ['link', 'مدرستي', 'M10 14l4-4M8 11l-3 3a3.5 3.5 0 005 5l3-3M16 13l3-3a3.5 3.5 0 00-5-5l-3 3']]
-    .map(([f, t, d]) => `<a href="${f}.html"${here === f + '.html' ? ' aria-current="page"' : ''}>${ICON(d)}<span>${t}</span></a>`).join('');
+    .map(([f, t, d]) => `<a href="${f}.html"${here === f + '.html' || (f === 'week' && here === 'lesson.html') ? ' aria-current="page"' : ''}>${ICON(d)}<span>${t}</span></a>`).join('');
   document.body.append(nav);
   if (location.protocol !== 'chrome-extension:') navigator.serviceWorker?.register('sw.js').catch(() => {});
 })();

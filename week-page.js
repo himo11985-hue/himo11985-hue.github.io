@@ -1,3 +1,5 @@
+// التحضير الجاهز للغتي أول متوسط وحدها. بقية المواد يكتب الذكاء تحضيرها من عنوان الدرس
+if (me.subject && !(me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط')) location.replace('lesson.html');
 const $ = id => document.getElementById(id);
 const { BOOK, DAYS, PERIODS, start, command } = Week;
 const LESSONS = [...Week.LESSONS, ...TermPlan.LESSONS.map(Prep.lesson)].map(l => Address.lesson(l, me.students === 'f', me.gender === 'f')), FIRST = Week.LESSONS.length;

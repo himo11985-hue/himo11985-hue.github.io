@@ -20,6 +20,21 @@
     }) }
   });
 
+  const L = d => ({ type: 'ARRAY', items: { type: 'STRING' }, description: d });
+  const PREP = S({
+    title: T('عنوان الدرس كما كتبه المعلم بعد تصحيح إملائه'), goals: L('ثلاثة أهداف سلوكية قابلة للقياس، تبدأ بـ«أن» وفعل'), warm: T('تمهيد قصير مشوق'), steps: L('من أربع إلى ست خطوات للشرح، مع الزمن التقريبي لكل خطوة، ومجموعها مع التمهيد والتقويم ٤٥ دقيقة'),
+    strategy: T('اسم استراتيجية تدريس واحدة مناسبة'), activity: T('نشاط واضح ينفذه الطلاب بهذه الاستراتيجية'), tools: L('وسائل متوفرة في أي فصل'), check: T('سؤالان أو ثلاثة للتقويم'), homework: T('واجب قصير'), say: T('جملة قصيرة للمعلم بلهجة سعودية بيضاء: ماذا جهّزت وما الذي يراجعه')
+  });
+  const PREP_SYS = c => BASE(c) + `
+اكتب تحضير درس واحد لمادة «${c.subject}» للصف ${c.grade}، حسب عنوان الدرس الذي يذكره. إن أُعطيت تحضيراً حالياً فعدّل المطلوب فقط وأعد التحضير كاملاً.
+المحتوى صحيح علمياً ومناسب للعمر، محدد بهذا الدرس لا عبارات عامة. لا تنسخ نص الكتاب، ولا تذكر أرقام صفحات ولا أرقام أنشطة من الكتاب.`;
+  // يقبل التحضير إن اكتملت أركانه
+  function lesson(p) {
+    const s = x => typeof x === 'string' ? x.trim() : '', l = x => (Array.isArray(x) ? x : []).map(s).filter(Boolean);
+    const o = { title: s(p?.title), goals: l(p?.goals), warm: s(p?.warm), steps: l(p?.steps), strategy: s(p?.strategy), activity: s(p?.activity), tools: l(p?.tools), check: s(p?.check), homework: s(p?.homework), say: s(p?.say) };
+    return o.title && o.goals.length && o.steps.length && o.check ? o : null;
+  }
+
   const BASE = c => `أنت المساعد الشخصي لمعلم سعودي داخل تطبيق مرتبط بمنصة مدرستي. تفهم اللهجة السعودية والأخطاء الإملائية وأخطاء التعرف الصوتي، وتفهم القصد لا الكلمات، وتربط الطلب بما سبقه.
 اليوم: ${c.today}. ${c.term}. ${c.week || ''}
 ${c.gender === 'f' ? 'صاحبة الحساب معلمة: خاطبها بالمؤنث في كل رد (تحتاجين، راجعي، جهّزي).' : 'صاحب الحساب معلم: خاطبه بالمذكر في كل رد.'}
@@ -87,6 +102,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
     const text = str(b?.text, 2000).trim(), now = b?.now ? JSON.stringify(b.now) : '';
     if (!text || now.length > 30000) throw fail('bad');
     if (b.mode === 'paper') return call(key, PAPER_SYS(c), [{ role: 'user', text: text + (now && '\n\nالورقة الحالية:\n' + now) }], PAPER, get);
+    if (b.mode === 'prep') return call(key, PREP_SYS(c), [{ role: 'user', text: text + (now && '\n\nالتحضير الحالي:\n' + now) }], PREP, get);
     const past = (Array.isArray(b.turns) ? b.turns : []).slice(-8).map(t => ({ role: t?.role === 'model' ? 'model' : 'user', text: str(t?.text, 2000) }));
     return call(key, THINK_SYS(c), [...past, { role: 'user', text }], THINK, get, [...MODELS].reverse());
   }
@@ -117,6 +133,11 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
     if (!p) throw fail('bad');
     return p;
   }
+  async function prep(text, c, now) {
+    const p = lesson(await send({ mode: 'prep', text, c: brief(c), now: now || null }));
+    if (!p) throw fail('bad');
+    return p;
+  }
   // ما يعرفه العقل عن يوم المعلم: التاريخ والفصل والدروس
   function context(me, Plan, now = new Date()) {
     const date = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), region = me.region || 'west', h = Plan.hijri(date), t = Plan.term(date, region), ours = me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط' && t.n === 2 && t.year === 1448;
@@ -125,6 +146,6 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
       week: w ? 'دروس أسبوعه: ' + w.lessons.map(l => l.lesson.title).join('، ') + '.' : '', lessons: ours ? Plan.LESSONS.map(l => l.title).join('، ') : '', final: Plan.nearFinal(date, region) };
   }
 
-  const api = { API, device, context, think, paper, clean, call, serve, WHY, THINK, PAPER, THINK_SYS, PAPER_SYS };
+  const api = { API, device, context, think, paper, prep, lesson, clean, call, serve, WHY, THINK, PAPER, THINK_SYS, PAPER_SYS };
   if (typeof module !== 'undefined') module.exports = api; else root.Brain = api;
 })(globalThis);

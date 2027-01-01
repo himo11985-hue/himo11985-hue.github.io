@@ -14,7 +14,7 @@ function render(editing) {
   $('welcome').hidden = !!me.subject; $('setup').hidden = set; $('desk').hidden = $('bar').hidden = !set;
   $('next').textContent = me.subject ? 'احفظ بياناتي' : 'التالي: ربط مدرستي';
   $('hello').textContent = byGender('حيّاك الله', 'حيّاكِ الله') + (me.name ? ` ${byGender('أستاذ', 'أستاذة')} ${me.name}` : '');
-  $('sub').innerHTML = `<mark>${esc(me.subject)}</mark>، ${esc(me.grade)}` + (ready() ? '' : '<br>التحضير الجاهز لهذه المادة لم يُضف بعد. الحضور والسجل والأسئلة تعمل لكل المواد.');
+  $('sub').innerHTML = `<mark>${esc(me.subject)}</mark>، ${esc(me.grade)}` + (ready() ? '' : '<br>يكتب الذكاء تحضير كل درس من عنوانه.');
   $('dayname').textContent = (now.getDay() > 4 ? 'حصصك يوم ' : 'حصصك اليوم، ') + DAYS[d];
   $('day').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(p => { const on = me.slots.includes(d + '-' + p); return `<li class="${on ? 'on' : ''}">${p}<span class="sr">${on ? 'لديك حصة' : 'فارغة'}</span></li>`; }).join('');
   $('linked').textContent = me.slots.length ? 'افتح مدرستي وقل أسماء الغائبين' : 'اربط مدرستي أولاً، أو عبّئ جدولك بالأسفل';
