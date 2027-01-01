@@ -17,7 +17,7 @@ const save = () => { try { localStorage.lessons = JSON.stringify(list); } catch 
 commandBar(async t => {
   if (busy) return; if (!me.subject) { location.href = 'home.html'; return; }
   const edit = /^\s*(عدل|عدّل|عدلي|غير|غيّر|غيري|خله|خليه|زيد|زد|اختصر|بسط|بسّط)(\s|$)/.test(t) && list[0];
-  busy = true; $('say').textContent = edit ? 'أعدّل التحضير الأول…' : 'أكتب التحضير. قد يأخذ نحو نصف دقيقة…';
+  busy = true; $('say').textContent = edit ? 'أعدّل التحضير الأول…' : 'أكتب التحضير. لحظات…';
   try {
     const { say, ...l } = await Brain.prep(t, Brain.context(me, TermPlan), edit ? { ...list[0], subject: undefined, grade: undefined } : null);
     Object.assign(l, { subject: me.subject, grade: me.grade }); list = edit ? [l, ...list.slice(1)] : [l, ...list].slice(0, 20);

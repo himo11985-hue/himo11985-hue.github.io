@@ -74,15 +74,15 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
 
   const WHY = { none: 'الذكاء لم يُفعّل بعد.', key: 'الذكاء متوقف مؤقتاً من الخادم.', quota: 'الذكاء مشغول الآن، ويعود بعد قليل.', limit: 'وصلت حد اليوم من طلبات الذكاء. يتجدد غداً.', net: 'تعذر الاتصال بالذكاء.', ended: 'انتهت فترتك المجانية. افتح صفحة الاشتراك في التطبيق للاستمرار.', bad: 'رد الذكاء لم يكن صالحاً. أعد الطلب.' };
   const fail = code => Object.assign(new Error(WHY[code]), { code });
-  async function call(key, system, turns, schema, get = fetch, models = MODELS) {
+  async function call(key, system, turns, schema, get = fetch, models = MODELS, level = 'low') {
     if (!key) throw fail('none');
     let last = 'net';
     for (const m of models) {
       let r;
       try {
-        r = await get(URL(m), { method: 'POST', signal: AbortSignal.timeout(52000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({
+        r = await get(URL(m), { method: 'POST', signal: AbortSignal.timeout(35000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] }, contents: turns.map(t => ({ role: t.role, parts: [{ text: t.text }] })),
-          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: { thinkingLevel: 'low' } } }) });
+          generationConfig: { responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: { thinkingLevel: level } } }) });
       } catch { last = 'net'; continue; }
       if (r.ok) {
         const c = (await r.json()).candidates?.[0];
@@ -103,7 +103,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
     const text = str(b?.text, 2000).trim(), now = b?.now ? JSON.stringify(b.now) : '';
     if (!text || now.length > 30000) throw fail('bad');
     if (b.mode === 'paper') return call(key, PAPER_SYS(c), [{ role: 'user', text: text + (now && '\n\nالورقة الحالية:\n' + now) }], PAPER, get);
-    if (b.mode === 'prep') return call(key, PREP_SYS(c), [{ role: 'user', text: text + (now && '\n\nالتحضير الحالي:\n' + now) }], PREP, get);
+    if (b.mode === 'prep') return call(key, PREP_SYS(c), [{ role: 'user', text: text + (now && '\n\nالتحضير الحالي:\n' + now) }], PREP, get, [...MODELS].reverse(), 'high');
     const past = (Array.isArray(b.turns) ? b.turns : []).slice(-8).map(t => ({ role: t?.role === 'model' ? 'model' : 'user', text: str(t?.text, 2000) }));
     return call(key, THINK_SYS(c), [...past, { role: 'user', text }], THINK, get, [...MODELS].reverse());
   }
