@@ -26,17 +26,18 @@ Books.subjects().then(x => { idx = x; choose(); }).catch(() => choose());
 
 // بطاقة لكل مادة وصف: درس الأسبوع وتحضيره وورقته واختباره وسجله
 async function ready() {
-  const todo = [];
+  const todo = [], n = Books.termNow(TermPlan, today, me.region); $('soon').textContent = TermPlan.days(today, me.region, n)[0] > today ? 'جاهز لك لبداية الفصل ' + (n === 1 ? 'الأول' : 'الثاني') : 'جاهز لك هذا الأسبوع';
   const rows = await Promise.all(me.teach.map(async (t, i) => {
     const c = { ...me, ...t }; let week = [];
-    try { week = Books.now(c, await Books.load(c, Books.termNow(TermPlan, today, me.region)), TermPlan, today); } catch {}
+    try { week = Books.now(c, await Books.load(c, n), TermPlan, today); } catch {}
     if (week[0] && !(t.subject === 'لغتي الخالدة' && t.grade === 'الأول المتوسط')) todo.push([c, week[0]]);
     const go = (u, n) => `<a class="btn" data-i="${i}" href="${u}">${n}</a>`;
     return `<article><h3>${esc(t.subject)}، ${esc(t.grade)}</h3><p>${week.length ? esc(week[0]) + (week.length > 1 ? `<span class="soft"> ثم ${esc(week[1])}</span>` : '') : 'اكتب عنوان الدرس ويُجهّز لك'}</p><div class="tabs">${go('week.html', 'التحضير')}${go('paper.html#sheet', 'ورقة عمل')}${go('paper.html#exam', 'اختبار')}${go('register.html', 'السجل')}</div></article>`;
   }));
   $('classes').innerHTML = rows.join('');
   // درس كل صف يُجهّز وحده ليفتحه المعلم مكتوباً
-  for (const [c, t] of todo.slice(0, 8)) if (!Books.has(c, t)) { try { await Books.prepare(c, t, Brain, TermPlan); } catch { break; } }
+const line = todo.filter(([c, t]) => !Books.has(c, t)).slice(0, 12);
+  await Promise.all([1, 2, 3].map(async () => { for (let x; x = line.shift();) try { await Books.prepare(...x, Brain, TermPlan); } catch { line.length = 0; } }));
 }
 $('classes').onclick = e => { const t = me.teach[e.target.dataset.i]; if (t) useClass(t); };
 

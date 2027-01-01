@@ -12,13 +12,13 @@ function render(open) {
   $('view').innerHTML = shown.map((i, n) => { const l = list[i]; return `<details data-i="${i}" ${n ? '' : 'open'}><summary>${week.includes(l.from) ? '<p class="soft">هذا الأسبوع</p>' : ''}<h2>${esc(l.title)}</h2><p class="soft">${esc(l.strategy)}</p></summary><div class="body">
     <h3>الأهداف</h3><ul>${li(l.goals)}</ul><h3>التمهيد</h3><p>${esc(l.warm)}</p><h3>خطوات الدرس</h3><ol>${li(l.steps)}</ol><div class="act"><b>${esc(l.strategy)}:</b> ${esc(l.activity)}</div>
     ${l.tools.length ? `<h3>الوسائل</h3><p>${esc(l.tools.join('، '))}</p>` : ''}<h3>التقويم</h3><p>${esc(l.check)}</p><h3>الواجب</h3><p>${esc(l.homework)}</p>
-    <p class="no-print"><button data-copy="${i}">انسخ التحضير لمدرستي</button> <button data-del="${i}">احذف</button></p></div></details>`; }).join('');
+    <p class="no-print"><button data-copy="${i}">انسخ التحضير لمدرستي</button> ${l.from && l.from !== week[0] && Books.flat(book).includes(l.from) ? `<button data-at="${i}">وصلت إلى هذا الدرس</button> ` : ''}<button data-del="${i}">احذف</button></p></div></details>`; }).join('');
 }
 function toc() {
   const B = Books.flat(book); let i = 0;
   $('terms').hidden = book.terms.length < 2; $('terms').innerHTML = book.terms.map(t => `<button data-n="${t}" aria-pressed="${t === book.n}"${t === book.n ? ' class="on"' : ''}>الفصل ${t === 1 ? 'الأول' : 'الثاني'}</button>`).join('');
   $('bookinfo').textContent = B.length ? `${num(B.length)} درساً` + (book.own ? '، بترتيبك' : '') : 'لم أجد كتاب هذه المادة. اكتب عنوان أي درس في الأسفل ويُجهّز لك.';
-  $('toc').innerHTML = book.units.map(([u, ls]) => { const has = ls.some(t => week.includes(t)); return `<details${has || !u ? ' open' : ''}><summary><h3>${esc(u || 'الدروس')}</h3></summary><ul class="send">${ls.map(t => `<li${week.includes(t) ? ' class="now"' : ''}><span>${esc(t)}</span><button data-at="${i}" aria-label="${esc('وصلت إلى ' + t)}">وصلت هنا</button><button data-t="${i++}">${ready(t) ? '✓ افتح' : 'حضّر'}</button></li>`).join('')}</ul></details>`; }).join('');
+  $('toc').innerHTML = book.units.map(([u, ls]) => { const has = ls.some(t => week.includes(t)); return `<details${has || !u ? ' open' : ''}><summary><h3>${esc(u || 'الدروس')}</h3></summary><ul class="send">${ls.map(t => `<li${week.includes(t) ? ' class="now"' : ''}><span>${esc(t)}</span><button data-t="${i++}">${ready(t) ? '✓ افتح' : 'حضّر'}</button></li>`).join('')}</ul></details>`; }).join('');
   $('names').value = B.join('\n');
 }
 const save = () => { try { localStorage.lessons = JSON.stringify(list); } catch { $('say').textContent = 'ذاكرة المتصفح ممتلئة. احذف تحضيراً قديماً.'; } };
@@ -46,8 +46,7 @@ async function open(n) {
 commandBar(t => prepare(t));
 $('terms').onclick = e => { if (e.target.dataset.n && !busy) open(+e.target.dataset.n); };
 $('toc').onclick = async e => {
-  const { t, at } = e.target.dataset; if (busy) return;
-  if (at !== undefined) { me.at = { ...me.at, [Books.key(me) + '|' + book.n]: { i: +at, d: today } }; Profile.save(me); await open(book.n); scrollTo(0, 0); return; }
+  const { t } = e.target.dataset; if (busy) return;
   if (t === undefined) return; const name = Books.flat(book)[t];
   if (ready(name)) render(list.findIndex(l => mine(l) && (l.from === name || l.title === name))); else if (!await prepare(name, name)) return;
   scrollTo(0, 0);
@@ -56,7 +55,9 @@ $('savebook').onclick = () => { try { Books.set(me, Books.parse($('names').value
 $('resetbook').onclick = () => { Books.set(me, []); open(); $('say').textContent = 'رجعت دروس الكتاب الجاهزة.'; };
 $('print').onclick = () => print();
 $('view').onclick = async e => {
-  const { copy, del } = e.target.dataset;
+  const { copy, del, at } = e.target.dataset;
+  // يبدأ توزيع بقية الفصل من هذا الدرس
+  if (at !== undefined) { if (busy) return; me.at = { ...me.at, [Books.key(me) + '|' + book.n]: { i: Books.flat(book).indexOf(list[at].from), d: today } }; Profile.save(me); scrollTo(0, 0); await open(book.n); return; }
   if (del !== undefined) { list.splice(+del, 1); save(); render(); toc(); return; }
   if (copy === undefined) return;
   const l = list[copy], text = [l.title, '', 'الأهداف:', ...l.goals, '', 'التمهيد: ' + l.warm, '', 'خطوات الدرس:', ...l.steps, '', 'الاستراتيجية: ' + l.strategy, 'النشاط: ' + l.activity, 'الوسائل: ' + l.tools.join('، '), '', 'التقويم: ' + l.check, 'الواجب: ' + l.homework].join('\n');

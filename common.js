@@ -22,9 +22,9 @@ function useClass(x) { me.subject = x.subject; me.grade = x.grade; mySlots(); Pr
 const shortClass = k => { const [s, g] = k.split('|'), n = GRADES.indexOf(g), many = new Set(me.teach.map(t => t.subject)).size > 1, w = s.replace(/^ال/, '').split(' ')[0]; return (many ? w + ' ' : '') + (n < 0 || n > 11 ? 'روضة' : '١٢٣٤٥٦١٢٣١٢٣'[n] + (n < 6 ? 'ب' : n < 9 ? 'م' : 'ث')); };
 // التبديل بين مواد المعلم من أي شاشة
 function subjectPicker(box) {
-  box.className = 'tabs no-print'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'موادي وصفوفي');
-  box.innerHTML = me.teach.length > 1 ? me.teach.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${classKey(t) === classKey(me)}"${classKey(t) === classKey(me) ? ' class="on"' : ''}>${esc(t.subject)}، ${esc(t.grade)}</button>`).join('') : ''; box.hidden = me.teach.length < 2;
-  box.onclick = e => { const t = me.teach[e.target.dataset.i]; if (!t) return; useClass(t); history.replaceState(null, '', location.pathname); location.reload(); };
+  box.className = 'no-print'; box.hidden = me.teach.length < 2;
+  box.innerHTML = `<select aria-label="مادتي وصفي">${me.teach.map((t, i) => `<option value="${i}"${classKey(t) === classKey(me) ? ' selected' : ''}>${esc(t.subject)}، ${esc(t.grade)}</option>`).join('')}</select>`;
+  box.onchange = e => { useClass(me.teach[e.target.value]); history.replaceState(null, '', location.pathname); location.reload(); };
 }
 const isOurs = () => me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط'; // المنهج المبني كاملاً
 // يصغّر صورة الكاميرا قبل حفظها أو إرسالها
