@@ -95,4 +95,4 @@ textarea { font:inherit; width:100%; min-height:120px; border:1.5px solid var(--
 @media print { nav.dock, #toast, footer.bar, .tabs, .no-print, .board dl { display:none !important } body { background:#fff } main { max-width:none; padding:0 } .board { margin:0; padding:0; background:none; color:#000 } .board h1, .board .soft { color:#000 } summary::after { content:none !important } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important } button:active, .btn:active { transform:none } }
 
-.jobs a:not(:has(svg)) { display:block; padding-inline:14px } .jobs a:not(:has(svg))::before, .jobs a:not(:has(svg))::after { display:none } .jobs a:not(:has(svg)) :is(b, span) { display:block }
+.jobs a:not(:has(svg)) { display:block; padding-inline:14px } .jobs:not(:has(svg)) { background:#fff } .jobs a:not(:has(svg)) :is(b, span) { display:block }
