@@ -28,7 +28,7 @@ if (globalThis.MUALIM_IN || / MualimApp\//.test(globalThis.navigator?.userAgent 
     school: o => tell('school', { who: { profile: JSON.parse(localStorage.profile || '{}'), device: localStorage.device, ...(o?.go && { go: o.go, at: Date.now() }) } }),
     start: () => root.Native.school({ go: 'attend' }),
     bells: list => tell('bells', { list }),
-    bell: d => { localStorage.bellnew = d; root.ring?.(); }, // أوقات الحصص كما في مدرستي
+    bell: d => { const x = JSON.parse(d); if (x.names) { const q = JSON.parse(localStorage.absent || '[]'); localStorage.absent = JSON.stringify([...q, x].slice(-60)); root.notice?.(); return; } localStorage.bellnew = d; root.ring?.(); }, // أوقات الحصص كما في مدرستي
     got: d => { localStorage.madrasati = d; location.href = 'home.html'; } // تأخذها الرئيسية
   };
 })(globalThis);

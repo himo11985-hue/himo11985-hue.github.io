@@ -34,7 +34,7 @@ async function ready() {
   if (me1 !== run) return;
   const go = (i, u, n) => `<a class="btn" data-i="${i}" href="${u}">${n}</a>`;
   const done = ([c, t]) => Books.has(c, t), all = Books.queue(rows);
-  const cards = () => { $('classes').innerHTML = rows.map(([c, week], i) => `<article><h3>${esc(c.subject)}، ${esc(c.grade)}</h3>${week.length ? `<ul class="week">${week.map(t => `<li>${done([c, t]) ? '<b>جاهز</b>' : '<i>ينتظر</i>'} ${esc(t)}</li>`).join('')}</ul>` : '<p>اكتب عنوان الدرس ويُجهّز لك</p>'}<div class="tabs">${go(i, 'lesson.html', 'التحضير')}${go(i, 'paper.html#sheet', 'ورقة عمل')}${go(i, 'paper.html#exam', 'اختبار')}${go(i, 'register.html', 'السجل')}</div></article>`).join(''); };
+  const cards = () => { $('classes').innerHTML = rows.map(([c, week], i) => `<article><h3>${esc(c.subject)}، ${esc(c.grade)}</h3>${week.length ? `<ul class="week">${week.map(t => { const p = Books.preps().find(l => l.subject === c.subject && l.grade === c.grade && l.from === t); return `<li>${p ? '<b>جاهز</b>' : '<i>ينتظر</i>'} ${esc(t)}${p?.note ? `<br><span class="soft">${esc(p.note)}</span>` : ''}</li>`; }).join('')}</ul>` : '<p>اكتب عنوان الدرس ويُجهّز لك</p>'}<div class="tabs">${week[0] && done([c, week[0]]) ? `<a class="btn go wide" data-i="${i}" href="class.html#${encodeURIComponent(week[0])}">درّس مع الوكيل</a>` : ''}${go(i, 'lesson.html', 'التحضير')}${go(i, 'paper.html#sheet', 'ورقة عمل')}${go(i, 'paper.html#exam', 'اختبار')}${go(i, 'register.html', 'السجل')}</div></article>`).join(''); };
   const tell = stop => {
     const k = all.filter(done).length, end = k === all.length; $('agent').hidden = !all.length; $('bar1').max = all.length; $('bar1').value = k; $('bar1').hidden = end;
     $('did').textContent = end ? (k === 1 ? 'حضّرت لك درسك' : `حضّرت لك كل دروسك: ${k}`) : `حضّرت ${k} من ${all.length}`;
@@ -114,7 +114,16 @@ commandBar(async t => {
   else if (r.do === 'next') $('say').textContent = 'أعرف حصتك القادمة عند فتح الجدول اليومي في مدرستي.';
   else { $('say').textContent = (r.why || '') + 'ما فهمت عليك. جرّب: ورقة عمل ومعها عنوان درسك، أو اختبار سهل اختيارات، أو تحضير الأسبوع.'; Voice.play(['help']); }
 });
-render(); if (me.teach.length) ready(); pull();
+// الوكيل يلاحظ: الغائبون المحفوظون في مدرستي يدخلون السجل، ومن تكرر غيابه أو واجبه الناقص تُجهّز رسالة ولي أمره
+function notice() {
+  let db; try { db = JSON.parse(localStorage.register); } catch {} if (!db?.classes) return;
+  try { const q = JSON.parse(localStorage.absent || '[]'); if (q.length) { q.forEach(m => Live.absent(db, me.table, m, Register.put)); localStorage.register = JSON.stringify(db); delete localStorage.absent; } } catch {}
+  const all = Object.entries(db.classes).map(([c, r]) => [c, Tools.follow(r.log || {}, r.names || []).length]).filter(x => x[1]);
+  $('notice').hidden = !all.length; $('notice').innerHTML = all.map(([c, n]) => `<p>${n === 1 ? byStudent('طالب يحتاج', 'طالبة تحتاج') : n === 2 ? byStudent('طالبان يحتاجان', 'طالبتان تحتاجان') : n + (n < 11 ? byStudent(' طلاب يحتاجون', ' طالبات يحتجن') : byStudent(' طالباً يحتاجون', ' طالبة يحتجن'))} متابعة في ${esc(c)}. <button type="button" data-c="${esc(c)}">رسائل أولياء الأمور جاهزة</button></p>`).join('');
+}
+const byStudent = (m, f) => me.students === 'f' ? f : m;
+$('notice').onclick = e => { const c = e.target.dataset.c; if (!c) return; const db = JSON.parse(localStorage.register); db.last = c; localStorage.register = JSON.stringify(db); sessionStorage.tool = 'من يحتاج متابعة'; location.href = 'tools.html'; };
+render(); if (me.teach.length) ready(); pull(); notice();
 if (location.hash === '#table') { $('table').open = true; $('table').scrollIntoView(); }
 if (globalThis.Native) {
   $('joinbox').hidden = false; $('join').onclick = Native.school; $('begin').onclick = Native.start; $('lesson').hidden = false;

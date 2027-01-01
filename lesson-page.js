@@ -9,7 +9,7 @@ const mine = l => l.subject === me.subject && l.grade === me.grade, ready = t =>
 function render(open) {
   shown = list.map((l, i) => i).filter(i => mine(list[i])).sort((a, b) => { const at = i => { const k = week.indexOf(list[i].from); return i === open ? -1 : k < 0 ? 99 + i : k; }; return at(a) - at(b); });
   $('tools').hidden = !shown.length;
-  $('view').innerHTML = shown.map((i, n) => { const l = list[i]; return `<details data-i="${i}" ${n ? '' : 'open'}><summary>${week.includes(l.from) ? '<p class="soft">هذا الأسبوع</p>' : ''}<h2>${esc(l.title)}</h2><p class="soft">${esc(l.strategy)}</p></summary><div class="body">
+  $('view').innerHTML = shown.map((i, n) => { const l = list[i]; return `<details data-i="${i}" ${n ? '' : 'open'}><summary>${week.includes(l.from) ? '<p class="soft">هذا الأسبوع</p>' : ''}<h2>${esc(l.title)}</h2><p class="soft">${esc(l.strategy)}</p></summary><div class="body">${l.note ? `<p class="note">${esc(l.note)}</p>` : ''}<p class="no-print"><a class="btn go" href="class.html#${encodeURIComponent(l.from || l.title)}">درّس مع الوكيل</a></p>
     <h3>الأهداف</h3><ul>${li(l.goals)}</ul><h3>التمهيد</h3><p>${esc(l.warm)}</p><h3>خطوات الدرس</h3><ol>${li(l.steps)}</ol><div class="act"><b>${esc(l.strategy)}:</b> ${esc(l.activity)}</div>
     ${l.tools.length ? `<h3>الوسائل</h3><p>${esc(l.tools.join('، '))}</p>` : ''}<h3>التقويم</h3><p>${esc(l.check)}</p><h3>الواجب</h3><p>${esc(l.homework)}</p>
     <p class="no-print"><button data-copy="${i}">انسخ التحضير لمدرستي</button> ${l.from && l.from !== week[0] && Books.flat(book).includes(l.from) ? `<button data-at="${i}">وصلت إلى هذا الدرس</button> ` : ''}<button data-del="${i}">احذف</button></p></div></details>`; }).join('');

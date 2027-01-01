@@ -56,7 +56,7 @@
       <div class="row"><button class="go" id="start">ابدأ الحضور</button><button id="export" hidden>انسخ بياناتي للتطبيق</button><button id="mic">تكلّم</button><button id="all" hidden>الكل حضور</button><button id="ok" hidden>اعتمد واحفظ</button></div>
       <form class="row" id="form"><input id="text" aria-label="يمكن كتابة الرد" placeholder="أو يمكن كتابة الرد هنا" autocomplete="off"><button>أرسل</button></form>
     </section>
-    <section><div class="row"><a href="${ext('week.html')}" target="_blank" rel="noopener">تحضير الأسبوع</a><a href="${ext('paper.html')}#sheet" target="_blank" rel="noopener">ورقة عمل</a><a href="${ext('paper.html')}#exam" target="_blank" rel="noopener">اختبار</a><a href="${ext('register.html')}" target="_blank" rel="noopener">سجل الطلاب</a><a href="${ext('home.html')}" target="_blank" rel="noopener">بياناتي</a></div></section>
+    <section><div class="row"><a class="go" href="${ext('class.html')}" target="_blank" rel="noopener">ابدأ الدرس</a><a href="${ext('week.html')}" target="_blank" rel="noopener">تحضير الأسبوع</a><a href="${ext('paper.html')}#sheet" target="_blank" rel="noopener">ورقة عمل</a><a href="${ext('paper.html')}#exam" target="_blank" rel="noopener">اختبار</a><a href="${ext('register.html')}" target="_blank" rel="noopener">سجل الطلاب</a><a href="${ext('home.html')}" target="_blank" rel="noopener">بياناتي</a></div></section>
   </div>`;
   const $ = id => ui.getElementById(id);
 
@@ -113,6 +113,7 @@
     if (failed.length) return say('failed', false, failed.join('، '));
     if (!save) return say('nobutton');
     const s = step(); step(s.daily ? { step: 'verify', n: s.n, daily: s.daily } : {});
+    if (globalThis.MUALIM_IN && s.n) sessionStorage.mualimAbsent = JSON.stringify({ n: s.n, date: new Date().toLocaleDateString('en-CA'), names: c.absent.map(id => names[id]) }); // يُسلَّم للتطبيق بعد التأكد من الحفظ
     say('saving'); save.click();
     // إن لم تنتقل الصفحة وحدها بعد الحفظ نعود إلى الجدول لنتأكد
     setTimeout(() => { if (s.daily) location.href = s.daily; else say('unsaved', false, 'ابحث عن شارة «تم رصد الحضور» في الجدول اليومي.'); }, 10000);
@@ -181,6 +182,7 @@
     if (isToday() && list.length) globalThis.MUALIM_BELL?.(list.map(({ n, from }) => ({ n, from })));
     if (s.step === 'verify') {
       step({ seen: list.find(p => p.n === s.n)?.link?.href }); show();
+      if (list.find(p => p.n === s.n)?.done && sessionStorage.mualimAbsent) globalThis.MUALIM_BELL?.(JSON.parse(sessionStorage.mualimAbsent)); delete sessionStorage.mualimAbsent;
       return say(list.find(p => p.n === s.n)?.done ? mf('saved') : 'unsaved', false, `الحصة ${Agent.ORD[s.n - 1]}.`);
     }
     if (s.step === 'open') { step({}); show(); return !s.n && isToday() && p?.done ? say([], false, `الحصة ${Agent.ORD[p.n - 1]}: حضورها مرصود في مدرستي.`) : enter(s.n); }

@@ -37,11 +37,18 @@
   // ترتيب عمل الوكيل: الدرس الأول لكل صف، ثم الثاني لكل صف، حتى لا ينتظر صف صفاً. rows: [[المعلم والمادة، دروس الأسبوع]]
   const queue = rows => rows.flatMap(([c, week]) => week.map((t, i) => [c, t, i])).sort((a, b) => a[2] - b[2]);
   // حصة الذكاء المجانية محدودة بالدقيقة، فينتظر ثم يعيد
-  async function prepare(me, t, Brain, Plan, wait = 20000) {
+  async function prepare(me, t, Brain, Plan, wait = 20000) { await put(me, t, () => Brain.prep(t, Brain.context(me, Plan), null, 1), wait); }
+  // يعدّل تحضير درس على حال الفصل، ويكتبه أولاً إن لم يكن محضّراً
+  async function adapt(me, t, ask, note, Brain, Plan, wait = 20000) {
+    if (!has(me, t)) await prepare(me, t, Brain, Plan, wait); if (!ask) return;
+    const { subject, grade, from, note: old, ...now } = preps().find(l => l.subject === me.subject && l.grade === me.grade && (l.from === t || l.title === t));
+    await put(me, t, () => Brain.prep(ask, Brain.context(me, Plan), now), wait, note);
+  }
+  async function put(me, t, make, wait, note) {
     let l;
-    for (let n = 0; !l; n++) try { l = await Brain.prep(t, Brain.context(me, Plan), null, 1); } catch (e) { if (e.code !== 'quota' || n === 2) throw e; await new Promise(r => setTimeout(r, wait)); }
+    for (let n = 0; !l; n++) try { l = await make(); } catch (e) { if (e.code !== 'quota' || n === 2) throw e; await new Promise(r => setTimeout(r, wait)); }
     delete l.say;
-    localStorage.lessons = JSON.stringify([{ ...l, subject: me.subject, grade: me.grade, from: t }, ...preps().filter(x => !(x.subject === me.subject && x.grade === me.grade && x.from === t))].slice(0, 80));
+    localStorage.lessons = JSON.stringify([{ ...l, subject: me.subject, grade: me.grade, from: t, ...(note && { note }) }, ...preps().filter(x => !(x.subject === me.subject && x.grade === me.grade && x.from === t))].slice(0, 80));
   }
 
   // مواد المعلم وصفوفه وحصصه من جدوله في مدرستي، بأسماء كتب الوزارة
@@ -56,6 +63,6 @@
     }
     return { teach, table };
   }
-  const api = { key, get, set, parse, subjects, load, flat, termNow, week, now, preps, has, queue, prepare, adopt };
+  const api = { key, get, set, parse, subjects, load, flat, termNow, week, now, preps, has, queue, prepare, adapt, adopt };
   if (typeof module !== 'undefined') module.exports = api; else root.Books = api;
 })(globalThis);

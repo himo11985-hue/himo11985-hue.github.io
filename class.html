@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>قيادة الحصة</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#12493b"></head>
+<body>
+<main>
+  <h1 id="title">قيادة الحصة</h1>
+  <p id="about" class="soft"></p>
+  <section id="ready" hidden>
+    <label>مدة الحصة <select id="len"><option value="35">35 دقيقة</option><option value="40">40 دقيقة</option><option value="45" selected>45 دقيقة</option></select></label>
+    <p><button class="go wide" id="go">ابدأ الدرس</button></p>
+    <ol class="plan" id="plan"></ol>
+  </section>
+  <section id="live" hidden>
+    <div class="stage"><p id="kind"></p><p id="text"></p><strong class="clock" id="clock" role="timer"></strong><progress id="line" aria-label="وقت المرحلة"></progress><p class="soft" id="upnext"></p></div>
+    <div class="tabs"><button id="prev">السابق</button><button id="who">اختر طالباً</button><button class="go" id="next">التالي</button></div>
+    <p id="chosen" class="note" role="status" hidden></p>
+  </section>
+  <section id="end" hidden>
+    <h2>كم فهموا الدرس؟</h2>
+    <p class="soft">على جوابك أعدّل الدرس القادم وحدي.</p>
+    <div class="tabs" id="level"><button data-v="2">فهموا</button><button data-v="1">نصفهم</button><button data-v="0">أغلبهم لم يفهم</button></div>
+    <div id="result"></div>
+  </section>
+</main>
+<footer class="bar"><div>
+  <p id="say" role="status"></p>
+  <form id="f"><input id="in" aria-label="اكتب طلبك" placeholder="التالي، أو: اختر طالباً" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
+</div></footer>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="books.js"></script><script src="tools.js"></script><script src="register.js"></script><script src="bell.js"></script><script src="live.js"></script><script src="class-page.js"></script><script src="sub.js"></script></body></html>
