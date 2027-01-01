@@ -10,9 +10,16 @@
       <label><input type="radio" name="plan" value="year" checked><span><b>العام الدراسي</b><strong>52 ريالاً</strong><small>توفّر 12 ريالاً عن فصلين</small></span></label>
       <label><input type="radio" name="plan" value="term"><span><b>فصل دراسي</b><strong>32 ريالاً</strong><small>للفصل الحالي</small></span></label>
     </fieldset>
-    <p><button class="go wide" id="pay">ادفع</button></p>
-    <p id="soon" role="status"></p>
   </form>
+  <h2>حوّل <span id="amount"></span></h2>
+  <dl class="bank">
+    <dt>البنك</dt><dd id="bank" dir="ltr"></dd>
+    <dt>اسم المستفيد</dt><dd id="holder" dir="ltr"></dd>
+    <dt>الآيبان</dt><dd id="iban" dir="ltr"></dd>
+  </dl>
+  <p><button class="go wide" id="copy">انسخ الآيبان</button></p>
+  <p><button class="wide" id="send">أرسل الإيصال في واتساب</button></p>
+  <p id="say" role="status">تأكد أن اسم المستفيد في تطبيق البنك يطابق الاسم أعلاه قبل التحويل.</p>
   <h2>ما تحصل عليه</h2>
   <ul>
     <li>حضور بالصوت داخل مدرستي</li>

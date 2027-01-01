@@ -1,5 +1,16 @@
-// روابط الدفع من بوابة الدفع بعد فتح حساب البائع. بيانات البطاقة تُكتب عند البوابة، ولا تمر بنا.
-const PAY = { year: '', term: '' }, form = document.getElementById('buy'), soon = document.getElementById('soon');
-const show = () => { const p = form.plan.value; document.getElementById('pay').textContent = `ادفع ${p === 'year' ? 52 : 32} ريالاً`; document.getElementById('pay').disabled = !PAY[p]; soon.textContent = PAY[p] ? '' : 'الدفع الإلكتروني لم يُفتح بعد. التطبيق متاح الآن للتجربة مجاناً.'; };
-form.onchange = show; form.onsubmit = e => { e.preventDefault(); const u = PAY[form.plan.value]; if (u) location.href = u; };
-show();
+// التحويل إلى حساب المالك كما هو معروض في أكسورا. التفعيل يدوي بعد وصول الإيصال.
+// shortcut: لا يُفتح شيء آلياً بعد الدفع، ويُستبدل ببوابة دفع أو فحص إيصال عند كثرة المشتركين.
+const BANK = {"bank":"urpay","holder":"IBRAHIM MATHAF IBRAHIM","iban":"SA8280200354829222121018"}, WHATSAPP = '966590490665', PRICE = { year: 52, term: 32 };
+const $ = id => document.getElementById(id), form = $('buy');
+$('bank').textContent = BANK.bank; $('holder').textContent = BANK.holder; $('iban').textContent = BANK.iban.replace(/(.{4})(?=.)/g, '$1 ');
+const show = () => { $('amount').textContent = PRICE[form.plan.value] + ' ريالاً'; };
+form.onchange = show; show();
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(BANK.iban); $('say').textContent = 'نُسخ الآيبان. الصقه في تطبيق البنك.'; }
+  catch { getSelection().selectAllChildren($('iban')); $('say').textContent = 'المتصفح منع النسخ. الرقم محدد، فانسخه يدوياً.'; }
+};
+$('send').hidden = !WHATSAPP;
+$('send').onclick = () => {
+  const me = Profile.load(), plan = form.plan.value === 'year' ? 'العام الدراسي' : 'فصل دراسي';
+  open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(`اشتراك مساعد المعلم\nالباقة: ${plan}، ${PRICE[form.plan.value]} ريالاً\nالاسم: ${me.name || ''}\nأرفق صورة الإيصال:`), '_blank', 'noopener');
+};
