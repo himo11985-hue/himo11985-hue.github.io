@@ -1,6 +1,6 @@
 // صوت المساعد: جمل ثابتة مسجّلة في voice/ بصوت سعودي (Google AI Studio، صوت Koda). الأسماء لا تُنطق ولا تُرسل لأحد، بل تظهر على الشاشة.
 // داخل تطبيق أندرويد: السمع والطباعة والحفظ وفتح الروابط يقوم بها الجوال
-if (/ MualimApp\//.test(globalThis.navigator?.userAgent || '')) (function (root) {
+if (globalThis.MUALIM_IN || / MualimApp\//.test(globalThis.navigator?.userAgent || '')) (function (root) {
   const tell = (what, o) => prompt('mualim', JSON.stringify({ do: what, ...o }));
   let cur = null;
   root.SpeechRecognition = root.webkitSpeechRecognition = class {
@@ -15,6 +15,7 @@ if (/ MualimApp\//.test(globalThis.navigator?.userAgent || '')) (function (root)
     if (one.isFinal) cur = null;
     r.onresult?.({ resultIndex: 0, results: [one] }); if (one.isFinal) r.onend?.();
   };
+  if (root.MUALIM_IN) return;
   root.print = () => tell('print');
   root.open = u => { tell('open', { url: new URL(u, location.href).href }); return null; };
   const click = HTMLAnchorElement.prototype.click;
