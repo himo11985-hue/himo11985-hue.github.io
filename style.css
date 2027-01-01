@@ -68,3 +68,4 @@ nav.dock a[aria-current] { background:var(--yellow); color:var(--text); font-wei
 @media screen and (max-width:560px) { .page .marks { table-layout:fixed; width:100%; font-size:11px } .page .marks th { min-width:0; overflow-wrap:anywhere } .page .marks td { min-width:0; overflow-wrap:anywhere } }
 .bank { margin:0; display:grid; grid-template-columns:auto 1fr; gap:10px 14px; padding:16px; background:#fff; border:2px solid #22306b; border-radius:12px } .bank dt { color:#5a6078 } .bank dd { margin:0; font-weight:700; text-align:right; overflow-wrap:anywhere }
 [hidden] { display:none !important }
+.gate { position:fixed; inset:0; z-index:50; background:#22306b; color:#fff; display:grid; place-items:center; padding:24px; overflow:auto } .gate > div { max-width:420px; width:100% } .gate h1 { color:#fff; outline:0 } .gate .go { background:#ffe17d; color:#22306b; border-color:#ffe17d }

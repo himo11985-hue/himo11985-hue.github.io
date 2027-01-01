@@ -56,7 +56,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
       minutes: p.minutes > 0 && p.minutes <= 240 ? p.minutes : null, sections, dropped, say: s(p.say), ai: true, total: sections.reduce((t, x) => t + x.each * x.items.length, 0) };
   }
 
-  const WHY = { none: 'الذكاء لم يُفعّل بعد.', key: 'الذكاء متوقف مؤقتاً من الخادم.', quota: 'الذكاء مشغول الآن، ويعود بعد قليل.', limit: 'وصلت حد اليوم من طلبات الذكاء. يتجدد غداً.', net: 'تعذر الاتصال بالذكاء.', bad: 'رد الذكاء لم يكن صالحاً. أعد الطلب.' };
+  const WHY = { none: 'الذكاء لم يُفعّل بعد.', key: 'الذكاء متوقف مؤقتاً من الخادم.', quota: 'الذكاء مشغول الآن، ويعود بعد قليل.', limit: 'وصلت حد اليوم من طلبات الذكاء. يتجدد غداً.', net: 'تعذر الاتصال بالذكاء.', ended: 'انتهت فترتك المجانية. افتح صفحة الاشتراك في التطبيق للاستمرار.', bad: 'رد الذكاء لم يكن صالحاً. أعد الطلب.' };
   const fail = code => Object.assign(new Error(WHY[code]), { code });
   async function call(key, system, turns, schema, get = fetch, models = MODELS) {
     if (!key) throw fail('none');
@@ -92,7 +92,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
   }
   // التطبيق: يسأل خادمنا
   const API = 'https://ofjushldiwdwjafucfbl.supabase.co/functions/v1/ai';
-  function device() { try { return localStorage.device ||= crypto.randomUUID(); } catch { return 'none'; } }
+  function device() { if (globalThis.MUALIM_DEVICE) return MUALIM_DEVICE; try { return localStorage.device ||= crypto.randomUUID(); } catch { return globalThis.MUALIM_DEVICE = crypto.randomUUID(); } }
   async function send(body) {
     let r; try { r = await fetch(API, { method: 'POST', signal: AbortSignal.timeout(75000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, device: device() }) }); } catch { throw fail('net'); }
     const d = await r.json().catch(() => null);
@@ -125,6 +125,6 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
       week: w ? 'دروس أسبوعه: ' + w.lessons.map(l => l.lesson.title).join('، ') + '.' : '', lessons: ours ? Plan.LESSONS.map(l => l.title).join('، ') : '', final: Plan.nearFinal(date, region) };
   }
 
-  const api = { context, think, paper, clean, call, serve, WHY, THINK, PAPER, THINK_SYS, PAPER_SYS };
+  const api = { API, device, context, think, paper, clean, call, serve, WHY, THINK, PAPER, THINK_SYS, PAPER_SYS };
   if (typeof module !== 'undefined') module.exports = api; else root.Brain = api;
 })(globalThis);

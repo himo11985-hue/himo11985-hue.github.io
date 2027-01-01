@@ -70,4 +70,4 @@
 
   const api = { hijri, term, schoolDay, nearFinal, CALENDARS, BOOK2, LESSONS, plan, weekOf };
   if (typeof module !== 'undefined') module.exports = api; else root.TermPlan = api;
-})(this);
+})(globalThis);

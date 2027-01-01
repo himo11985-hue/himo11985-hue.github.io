@@ -18,7 +18,7 @@ guide(/Android/.test(navigator.userAgent) ? 'android' : /iPhone|iPad/.test(navig
 // خارج مدرستي يفتحها، وداخلها يشغّل المساعد
 const button = () => {
   const p = encodeURIComponent(JSON.stringify({ gender: me.gender, students: me.students, subject: me.subject, grade: me.grade, region: me.region }));
-  return `javascript:(()=>{if(location.host!=='schools.madrasati.sa'){location.href='https://schools.madrasati.sa/';return}const s=document.createElement('script');s.src='${BASE}link.js?p=${p}&t='+Date.now();s.onerror=()=>alert('تعذر تشغيل المساعد. راجع الاتصال.');document.head.append(s)})()`;
+  return `javascript:(()=>{if(location.host!=='schools.madrasati.sa'){location.href='https://schools.madrasati.sa/';return}const s=document.createElement('script');s.src='${BASE}link.js?p=${p}&d=${Brain.device()}&t='+Date.now();s.onerror=()=>alert('تعذر تشغيل المساعد. راجع الاتصال.');document.head.append(s)})()`;
 };
 $('copy').onclick = () => put(button(), 'نُسخ الزر. أكمل الخطوات التالية.');
 
