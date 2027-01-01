@@ -85,7 +85,7 @@ async function pull() {
   Object.assign(me, got); useClass(me.teach[0]); pick = me.teach.map(t => ({ ...t })); grades = new Set(pick.map(t => t.grade)); choose(); render(); ready(); $('say').textContent = `أخذت موادك وصفوفك من جدول مدرستي: ${me.teach.length}.`;
 }
 // التثبيت: أندرويد بزر، وآيفون من قائمة المشاركة
-if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && location.protocol !== 'chrome-extension:') {
+if (!globalThis.Native && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone && location.protocol !== 'chrome-extension:') {
   const ios = /iPhone|iPad/.test(navigator.userAgent); let ask;
   if (ios) { $('install').hidden = false; $('how').textContent = 'لتثبيت التطبيق: اضغط «مشاركة» في سفاري، ثم «إضافة إلى الشاشة الرئيسية».'; }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('how').textContent = 'ثبّت التطبيق ليظهر بين تطبيقات جوالك.'; $('install').hidden = $('add').hidden = false; });
@@ -110,4 +110,4 @@ commandBar(async t => {
 });
 render(); if (me.teach.length) ready(); pull();
 if (location.hash === '#table') { $('table').open = true; $('table').scrollIntoView(); }
-if (globalThis.Native) { $('joinbox').hidden = false; $('join').onclick = Native.school; $('install').remove(); }
+if (globalThis.Native) { $('joinbox').hidden = false; $('join').onclick = Native.school; }
