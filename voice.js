@@ -10,6 +10,7 @@ if (globalThis.MUALIM_IN || / MualimApp\//.test(globalThis.navigator?.userAgent 
   };
   root.__mic = (kind, data) => {
     const r = cur; if (!r) return;
+    if (kind === 'ready') { r.onaudiostart?.(); return; }
     if (kind === 'error') { cur = null; r.onerror?.({ error: data }); r.onend?.(); return; }
     const one = data.map(transcript => ({ transcript, confidence: 1 })); one.isFinal = kind === 'final';
     if (one.isFinal) cur = null;

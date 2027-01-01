@@ -86,7 +86,8 @@ async function pull() {
   if (d?.roster && Object.keys(d.roster).length) localStorage.roster = JSON.stringify(d.roster); // يأخذها السجل
   if (!lessons?.length || (!d && Object.keys(me.table).length)) { delete localStorage.madrasati; return; }
   const got = Books.adopt(lessons, await Books.subjects()); delete localStorage.madrasati; if (!got.teach.length) return;
-  Object.assign(me, got); useClass(me.teach[0]); pick = me.teach.map(t => ({ ...t })); grades = new Set(pick.map(t => t.grade)); choose(); render(); ready(); $('say').textContent = `أخذت موادك وصفوفك من جدول مدرستي: ${me.teach.length}.`;
+  Object.assign(me, got); useClass(me.teach[0]); pick = me.teach.map(t => ({ ...t })); grades = new Set(pick.map(t => t.grade)); choose(); render(); ready(); const k = Object.values(d?.roster || {}).flat().length;
+  $('say').textContent = `وصل جدولك من مدرستي: ${me.teach.length} من المواد والصفوف` + (k ? `، و${k} اسماً في السجل.` : d ? '. لم تصل أسماء الطلاب: افتح السجل واضغط «اجلب الأسماء من مدرستي».' : '.');
 }
 // التثبيت: أندرويد بزر، وآيفون من قائمة المشاركة
 if (!globalThis.Native && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone && location.protocol !== 'chrome-extension:') {

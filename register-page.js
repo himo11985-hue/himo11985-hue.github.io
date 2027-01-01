@@ -3,6 +3,9 @@ const $ = id => document.getElementById(id), girls = me.students === 'f', g = (m
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 let db = { classes: {} }; try { db = JSON.parse(localStorage.register) || db; } catch {}
 let back = [], waiting = [];
+// في تطبيق أندرويد تأتي الأسماء من مدرستي بضغطة، والكتابة احتياط
+const NONE = globalThis.Native ? 'اضغط «اجلب الأسماء من مدرستي»، وتصل أسماء كل فصولك.' : 'أضف أسماء الفصل أولاً.';
+if (globalThis.Native) { $('fetch').hidden = false; $('fetch').onclick = Native.school; $('byhand').textContent = 'أو اكتبها بنفسك، كل اسم في سطر.'; }
 const save = () => { try { localStorage.register = JSON.stringify(db); return true; } catch { $('say').textContent = 'لم يُحفظ الرصد: مساحة المتصفح ممتلئة.'; } };
 const room = () => db.classes[$('grade').value], log = () => room().log, names = () => room()?.names || [];
 const short = n => { const p = n.split(' '); return p.length > 2 ? p[0] + ' ' + p.at(-1) : n; };
@@ -19,7 +22,7 @@ function classes(now) {
 }
 function render() {
   const d = $('date').value, list = names(), on = list.length > 0;
-  $('today').hidden = $('tools').hidden = !on; if (!on) { $('say').textContent = 'أضف أسماء الفصل أولاً.'; return; }
+  $('today').hidden = $('tools').hidden = !on; if (!on) { $('say').textContent = NONE; return; }
   $('today').innerHTML = `<tr><th>${g('الطالب', 'الطالبة')}</th><th>الواجب</th><th>المشاركة</th><th>الغياب</th></tr>` + list.map((n, i) => {
     const m = log()[d]?.[n] || {}, b = (k, t, label, hit) => `<td><button type="button" data-i="${i}" data-k="${k}" class="${hit}" aria-label="${esc(label + ': ' + n)}">${t}</button></td>`;
     return `<tr><td>${esc(n)}</td>${b('h', m.h === 1 ? '✓' : m.h === 0 ? '✗' : '', m.h === 1 ? 'الواجب، محلول' : m.h === 0 ? 'الواجب، غير محلول' : 'الواجب، لم يُرصد', m.h === 1 ? 'yes' : m.h === 0 ? 'no' : '')}${b('p', m.p ? ar(m.p) : '+', `المشاركات ${m.p || 0}، زيادة واحدة`, m.p ? 'plus' : '')}${b('a', m.a ? 'غ' : '', m.a ? 'غائب، إلغاء' : 'الغياب، رصد', m.a ? 'no' : '')}</tr>`;
@@ -34,7 +37,7 @@ const mark = marks => change(() => marks.forEach(m => Register.put(log(), $('dat
 const WORD = m => m.k === 'h' ? (m.v ? 'حل الواجب' : 'ما حل الواجب') : m.k === 'a' ? 'غياب' : 'مشاركة';
 
 function ask(text) {
-  if (!names().length) { $('say').textContent = 'أضف أسماء الفصل أولاً.'; $('edit').open = true; return; }
+  if (!names().length) { $('say').textContent = NONE; $('edit').open = true; return; }
   const r = Register.hear(text, names());
   if (r.do === 'undo') { undo(); $('say').textContent = 'رجعت آخر رصد.'; return; }
   if (r.do === 'print' || r.do === 'blank') return sheet(r.do === 'blank');

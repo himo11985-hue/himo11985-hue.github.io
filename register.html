@@ -13,7 +13,8 @@
     <div class="tabs" id="pick"></div>
     <table class="reg" id="today"></table>
     <details id="edit"><summary><h2>أسماء الفصل</h2></summary><div class="body">
-      <p class="soft">الصق الأسماء هنا مرة واحدة، كل اسم في سطر.</p>
+      <p><button type="button" class="go wide" id="fetch" hidden>اجلب الأسماء من مدرستي</button></p>
+      <p class="soft" id="byhand">الصق الأسماء هنا مرة واحدة، كل اسم في سطر.</p>
       <label>اسم الفصل <input id="cname" list="grades" placeholder="الأول المتوسط"></label><datalist id="grades"></datalist>
       <label>الأسماء <textarea id="names"></textarea></label>
       <p><button id="save">احفظ الأسماء</button></p>

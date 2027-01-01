@@ -62,9 +62,11 @@ function commandBar(run) {
   if (!SR) { $('mic').hidden = true; return; }
   $('mic').onclick = () => {
     Voice.stop();
-    const r = new SR(); r.lang = 'ar-SA'; $('say').textContent = 'أسمعك…';
-    r.onresult = e => go(e.results[0][0].transcript);
-    r.onerror = e => { $('say').textContent = e.error === 'not-allowed' ? 'الميكروفون مقفل. يُفتح من إعدادات المتصفح، ويمكن كتابة الطلب.' : 'لم أسمع شيئاً. زر الميكروفون يعيد المحاولة، ويمكن كتابة الطلب.'; };
+    const r = new SR(); r.lang = 'ar-SA'; r.interimResults = true; $('say').textContent = 'لحظة، أفتح الميكروفون…'; $('mic').classList.add('on');
+    r.onaudiostart = () => { $('say').textContent = 'أسمعك… تكلّم الآن.'; }; r.onend = () => $('mic').classList.remove('on');
+    // الكلام يظهر أثناء النطق ليعرف المعلم أنه مسموع
+    r.onresult = e => { const l = e.results[e.results.length - 1], t = l[0].transcript; if (l.isFinal) go(t); else $('say').textContent = `أسمعك: ${t}`; };
+    r.onerror = e => { $('mic').classList.remove('on'); $('say').textContent = e.error === 'not-allowed' ? (globalThis.Native ? 'الميكروفون مقفل للتطبيق. افتحه من إعدادات الجوال: التطبيقات، ثم مساعد المعلم، ثم الأذونات.' : 'الميكروفون مقفل. يُفتح من إعدادات المتصفح، ويمكن كتابة الطلب.') : e.error === 'service-not-allowed' ? 'جوالك بلا خدمة تعرف على الصوت. ثبّت تطبيق Google أو فعّله، ويمكن كتابة الطلب.' : e.error === 'network' ? 'التعرف على الصوت يحتاج إنترنت. راجع الاتصال ثم حاول مرة أخرى.' : 'لم أسمع شيئاً. زر الميكروفون يعيد المحاولة، ويمكن كتابة الطلب.'; };
     r.start();
   };
 }
