@@ -1,5 +1,6 @@
 // التحضير الجاهز للغتي أول متوسط وحدها. بقية المواد يكتب الذكاء تحضيرها من عنوان الدرس
-if (me.subject && !(me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط')) location.replace('lesson.html');
+// وبلا جدول حصص لا يُعرض أسبوع مثال على أنه أسبوع المعلم
+if (me.subject && !(me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط' && me.slots?.length)) location.replace('lesson.html');
 const $ = id => document.getElementById(id);
 subjectPicker($('subject'));
 const { BOOK, DAYS, PERIODS, start, command } = Week;
@@ -48,7 +49,7 @@ function run(text) {
   if (!text.trim()) return;
   const r = command(state, text), changed = r.state !== state; state = r.state;
   // shortcut: الاعتماد على الشاشة فقط، يُستبدل بالإدخال في مدرستي بعد معرفة نموذج الدرس
-  $('say').textContent = r.say + (state.approved ? ' (تجربة: لم يُرسل شيء لمدرستي)' : '');
+  $('say').textContent = r.say + (state.approved ? ' (اعتُمد هنا في التطبيق، ولم يُرسل إلى مدرستي)' : '');
   Voice.play([!changed ? 'more' : state.approved ? 'approved' : 'edited']); render();
 }
 commandBar(run);

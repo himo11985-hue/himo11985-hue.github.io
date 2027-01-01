@@ -28,7 +28,7 @@
     tell('status', { text: 'أقرأ جدولك وأسماء طلابك…' });
     try {
       const d = await read(id, get, Agent.grid(document), n => tell('status', { text: `أقرأ أسماء طلابك… ${n}` })); // الجدول المعروض أمام المعلم بديل إن تعذر طلبه
-      if (!d.lessons.length && !Object.keys(d.roster).length) { tell('status', { text: 'لم أجد جدولك بعد. افتح الجدول الأسبوعي.' }); return; }
+      if (!d.lessons.length && !Object.keys(d.roster).length) { tell('status', { text: 'جدولك الأسبوعي فارغ هنا. قد يكون السبب الإجازة.' }); return; }
       sessionStorage.mualimRead = 1; tell('data', { data: JSON.stringify(d) });
     } catch { tell('status', { text: 'تعذرت قراءة الجدول. راجع الاتصال ثم أعد فتح الصفحة.' }); }
   }

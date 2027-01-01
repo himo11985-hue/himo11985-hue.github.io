@@ -85,7 +85,11 @@ async function pull() {
   let d = null; try { d = JSON.parse(localStorage.madrasati || 'null'); } catch {}
   const lessons = d?.lessons || (await globalThis.chrome?.storage?.local.get('lessons'))?.lessons;
   if (d?.roster && Object.keys(d.roster).length) localStorage.roster = JSON.stringify(d.roster); // يأخذها السجل
-  if (!lessons?.length || (!d && Object.keys(me.table).length)) { delete localStorage.madrasati; return; }
+  if (!lessons?.length || (!d && Object.keys(me.table).length)) {
+    delete localStorage.madrasati; const n = Object.values(d?.roster || {}).flat().length;
+    if (d) $('say').textContent = (n ? `وصل ${n} اسماً من مدرستي. ` : '') + 'جدولك الأسبوعي في مدرستي فارغ الآن، وهذا يحدث في الإجازة. ' + (Object.keys(me.table).length ? 'أبقيت جدولك المحفوظ.' : 'عبّئ جدول حصصك هنا، أو اربط مرة أخرى أول يوم دراسي.'); // الإجازة لا تمسح شيئاً
+    return;
+  }
   const got = Books.adopt(lessons, await Books.subjects()); delete localStorage.madrasati; if (!got.teach.length) return;
   Object.assign(me, got); useClass(me.teach[0]); pick = me.teach.map(t => ({ ...t })); grades = new Set(pick.map(t => t.grade)); choose(); render(); ready(); const k = Object.values(d?.roster || {}).flat().length;
   $('say').textContent = `وصل جدولك من مدرستي: ${me.teach.length} من المواد والصفوف` + (k ? `، و${k} اسماً في السجل.` : d ? '. لم تصل أسماء الطلاب: افتح السجل واضغط «اجلب الأسماء من مدرستي».' : '.');
