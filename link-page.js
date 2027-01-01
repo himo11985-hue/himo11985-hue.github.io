@@ -40,7 +40,8 @@ function take(text) {
   if (slots.length) { me.slots = slots; Profile.save(me); got.push(`${slots.length} حصة`); }
   const names = Object.values(d.roster).flat().length;
   if (names) { try { localStorage.roster = JSON.stringify(d.roster); } catch { note('ذاكرة المتصفح ممتلئة، فلم تُحفظ الأسماء.'); return; } got.push(`${names} اسماً`); }
-  note(got.length ? `وصلت: ${got.join(' و')}.` : 'وصل الجدول، لكن لا توجد فيه حصص لمادتك وصفك. راجعهما في بياناتك.');
+  const miss = d.lessons.length && !slots.length ? ' لا توجد في الجدول حصص لمادتك وصفك، فراجعهما في بياناتك.' : '';
+  note((got.length ? `وصلت: ${got.join(' و')}.` : 'وصل الجدول.') + miss);
   $('box').value = ''; $('manual').hidden = true; state();
 }
 $('paste').onclick = async () => {
