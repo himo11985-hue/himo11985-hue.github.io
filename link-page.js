@@ -23,7 +23,7 @@ const button = () => {
 $('copy').onclick = () => put(button(), 'نُسخ الزر. أكمل الخطوات التالية.');
 
 $('enter').onclick = () => globalThis.Native ? Native.school() : open('https://schools.madrasati.sa/', '_blank', 'noopener');
-if (globalThis.Native) { $('inside').hidden = true; $('enter').textContent = 'ادخل بحسابي في مدرستي'; $('how').textContent = 'تكتب بريدك وكلمة المرور في الصفحة الرسمية، ثم يصل جدولك وأسماء طلابك وحدها. التطبيق لا يرى كلمة المرور ولا يحفظها.'; }
+if (globalThis.Native) { $('inside').hidden = true; $('enter').textContent = 'ادخل بحسابي في مدرستي'; $('how').textContent = 'تكتب بريدك وكلمة المرور في صفحة مايكروسوفت الرسمية، ثم يصل جدولك وأسماء طلابك وحدها. التطبيق لا يرى كلمة المرور ولا يحفظها.'; }
 
 function state() {
   let n = 0; try { n = Object.values(JSON.parse(localStorage.register || '{}').classes || {}).filter(c => c.names.length).length + Object.keys(JSON.parse(localStorage.roster || '{}')).length; } catch {}
