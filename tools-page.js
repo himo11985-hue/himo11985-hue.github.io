@@ -16,7 +16,7 @@ say('اختر أداة، أو قل: مؤقت خمس دقائق.');
 function on(b) { for (const x of document.querySelectorAll('#live button, #write button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); } }
 function stop() { clearInterval(tick); tick = 0; lock?.release?.().catch(() => {}); lock = null; }
 function open(t, n) {
-  stop(); kind = null; on(document.querySelector(`[data-t=${t}]`)); $('which').hidden = t === 'timer' || !all().length;
+  stop(); kind = null; on(document.querySelector(`[data-t=${t}]`)); $('which').hidden = t === 'timer' || Object.keys(db.classes).length < 2; $('which').after($('view'));
   $('in').placeholder = 'مؤقت خمس دقائق'; $('view').innerHTML = '';
   if (t === 'timer') return timer(n || 5);
   if (!all().length) { $('view').innerHTML = '<p class="note">أضف أسماء الفصل مرة واحدة في السجل، ثم ارجع إلى هنا. <a href="register.html">افتح السجل</a></p>'; say('لا توجد أسماء بعد.'); return; }
@@ -31,13 +31,13 @@ function pick() {
 function groups() {
   const G = Tools.groups(here(), size);
   $('view').innerHTML = `<div class="tabs"><button data-do="less" aria-label="أصغر">−</button><button disabled>${ar(size)} في المجموعة</button><button data-do="more" aria-label="أكبر">+</button><button class="go" data-do="again">وزّع من جديد</button></div><div class="teams">${G.map((x, i) => `<div><b>مجموعة ${ar(i + 1)}</b><br>${x.map(esc).join('<br>')}</div>`).join('')}</div>`;
-  say(`وزعت ${ar(here().length)} على ${ar(G.length)} ${G.length > 2 && G.length < 11 ? 'مجموعات' : 'مجموعة'}.`);
+  say(`وزعت ${ar(here().length)} على ${G.length === 1 ? 'مجموعة واحدة' : G.length === 2 ? 'مجموعتين' : ar(G.length) + (G.length < 11 ? ' مجموعات' : ' مجموعة')}.`);
 }
 function timer(min) {
   min = Math.min(Math.max(min, 1), 90);
   $('view').innerHTML = `<div class="big" id="box"><strong class="clock" id="clock" role="timer"></strong><div class="tabs">${[1, 3, 5, 10].map(m => `<button data-min="${m}">${ar(m)} د</button>`).join('')}<button class="go" data-do="go">ابدأ</button></div></div>`;
   let left = min * 60, end = 0;
-  const draw = () => { $('clock').textContent = ar(`${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`); };
+  const draw = () => { $('clock').textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; };
   draw(); say('اضغط «ابدأ».');
   $('box').querySelector('[data-do=go]').onclick = e => {
     if (tick) { stop(); e.target.textContent = 'أكمل'; return; }
@@ -59,7 +59,7 @@ function follow() {
 }
 const letter = x => `السلام عليكم ورحمة الله وبركاته\nولي أمر ${g('الطالب', 'الطالبة')} ${x.name}\nنفيدكم بأن ${g('ابنكم', 'ابنتكم')}${me.subject ? ' في مادة ' + me.subject : ''} ${[x.h && `${g('لم يسلّم', 'لم تسلّم')} ${x.h === 2 ? 'واجبين' : x.h + (x.h < 11 ? ' واجبات' : ' واجباً')}`, x.a && `${g('غاب', 'غابت')} ${x.a === 2 ? 'يومين' : x.a + (x.a < 11 ? ' أيام' : ' يوماً')}`].filter(Boolean).join('، و')} خلال الفترة الماضية.\nنأمل متابعتكم، ويسعدني تعاونكم لما فيه ${g('مصلحته', 'مصلحتها')}.\n${byGender('معلم', 'معلمة')} المادة${me.name ? ': ' + me.name : ''}`;
 
-function choose(k) { stop(); kind = k; on(document.querySelector(`[data-k=${k}]`)); $('which').hidden = true; $('view').innerHTML = ''; $('in').placeholder = ASK[k][0]; say(ASK[k][1]); }
+function choose(k) { stop(); kind = k; on(document.querySelector(`[data-k=${k}]`)); $('which').hidden = true; $('write').after($('view')); $('view').innerHTML = ''; $('in').placeholder = ASK[k][0]; say(ASK[k][1]); }
 const plain = w => w.title + '\n\n' + w.parts.map(p => p.head + ':\n' + p.lines.map(l => '- ' + l).join('\n')).join('\n\n');
 async function write(t) {
   if (busy) return;
@@ -74,7 +74,7 @@ async function write(t) {
 }
 const wa = t => window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
 function run(t) {
-  const r = Tools.hear(t);
+  const r = kind && t.length > 60 ? null : Tools.hear(t); // النص الملصق مادة، لا أمر
   if (r && r.do !== 'write') return open(r.do, r.n);
   if (r) choose(r.k);
   if (kind) return write(t);
