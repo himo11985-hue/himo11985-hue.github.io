@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>أدوات الحصة</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b"></head>
+<body>
+<main>
+  <h1>أدوات الحصة</h1>
+  <h2 class="no-print">داخل الفصل</h2>
+  <div class="tabs" id="live"><button data-t="pick"></button><button data-t="groups">مجموعات</button><button data-t="timer">مؤقت</button><button data-t="follow">من يحتاج متابعة؟</button></div>
+  <label id="which" class="no-print" hidden>الفصل <select id="grade"></select></label>
+  <h2 class="no-print">يكتبها الذكاء</h2>
+  <div class="tabs" id="write"><button data-k="ticket">بطاقة خروج</button><button data-k="level">تبسيط نص</button><button data-k="rubric">سلم تقدير</button><button data-k="remedy">خطة علاجية</button><button data-k="comment">عبارات تقارير</button><button data-k="cover">حصة انتظار</button></div>
+  <div id="view"></div>
+</main>
+<footer class="bar"><div>
+  <p id="say" role="status"></p>
+  <form id="f"><input id="in" aria-label="اكتب طلبك" placeholder="مؤقت خمس دقائق" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
+</div></footer>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="tools.js"></script><script src="tools-page.js"></script><script src="sub.js"></script></body></html>

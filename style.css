@@ -69,3 +69,7 @@ nav.dock a[aria-current] { background:var(--yellow); color:var(--text); font-wei
 .bank { margin:0; display:grid; grid-template-columns:auto 1fr; gap:10px 14px; padding:16px; background:#fff; border:2px solid #22306b; border-radius:12px } .bank dt { color:#5a6078 } .bank dd { margin:0; font-weight:700; text-align:right; overflow-wrap:anywhere }
 [hidden] { display:none !important }
 .gate { position:fixed; inset:0; z-index:50; background:#22306b; color:#fff; display:grid; place-items:center; padding:24px; overflow:auto } .gate > div { max-width:420px; width:100% } .gate h1 { color:#fff; outline:0 } .gate .go { background:#ffe17d; color:#22306b; border-color:#ffe17d }
+
+.jobs li:nth-child(5) { grid-column:1/-1 } .jobs li:nth-child(5) a { background:var(--yellow) }
+.big { text-align:center; background:#fff; border:2px solid var(--ink); border-radius:16px; padding:22px 14px; margin:14px 0 } .big strong { display:block; font-size:34px; line-height:1.5; color:var(--ink); overflow-wrap:anywhere } .big .clock { font-size:72px; line-height:1.2; font-variant-numeric:tabular-nums; direction:ltr } .big.done { background:var(--rose) } .big .tabs { justify-content:center }
+.teams { display:grid; grid-template-columns:1fr 1fr; gap:10px } .teams > div { background:#fff; border-top:6px solid var(--mint); border-radius:8px; padding:10px 12px } .teams > div:nth-child(4n+2) { border-color:var(--sky) } .teams > div:nth-child(4n+3) { border-color:var(--rose) } .teams > div:nth-child(4n) { border-color:var(--yellow) }
