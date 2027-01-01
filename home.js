@@ -54,6 +54,7 @@ if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone &
   $('add').onclick = () => { ask?.prompt(); $('install').hidden = true; };
 }
 commandBar(async t => {
+  if (/شواهد|شاهد (اداء|أداء)|^\s*وث[ّ]?ق/.test(t)) { sessionStorage.evidence = t; location.href = 'evidence.html'; return; }
   if (Tools.hear(t)) { sessionStorage.tool = t; location.href = 'tools.html'; return; }
   let r = Agent.intent(t);
   if (!['attend', 'register'].includes(r.do)) {

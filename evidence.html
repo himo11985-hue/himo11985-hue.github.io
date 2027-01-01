@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>شواهد الأداء الوظيفي</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b"></head>
+<body>
+<main>
+  <div class="no-print">
+    <h1>شواهد الأداء الوظيفي</h1>
+    <p class="soft">أضف الصورة، ثم قل ماذا نفذت. الملف يترتب على عناصر تقييم المعلم.</p>
+    <div class="tabs">
+      <label class="btn go file">أضف صورة<input id="photo" type="file" accept="image/*"></label>
+      <button id="own">خذ من التطبيق</button><button id="print">اطبع الملف PDF</button>
+    </div>
+    <div class="note shot" id="draft" hidden><img alt="الصورة المختارة"><div><p>قل أو اكتب ماذا نفذت في هذه الصورة.</p><button id="drop">ألغ الصورة</button></div></div>
+    <p id="state"></p>
+    <div id="list"></div>
+    <details><summary><h2>نسخة احتياطية</h2><p class="soft">الملف محفوظ على هذا الجهاز وحده</p></summary><div class="body">
+      <p>احفظ نسخة كل شهر. مسح بيانات المتصفح يحذف الشواهد.</p>
+      <div class="tabs"><button id="backup">احفظ نسخة</button><label class="btn file">استرجع نسخة<input id="restore" type="file" accept=".json,application/json"></label></div>
+    </div></details>
+    <p class="soft">الصور لا تُرسل إلى الذكاء. صوّر العمل لا وجوه الطلاب، ولا تذكر أسماءهم. الأوزان من الدليل الإرشادي لإدارة الأداء الوظيفي، الإصدار الثاني، نموذج المعلم.</p>
+  </div>
+  <article id="sheet"></article>
+</main>
+<footer class="bar"><div>
+  <p id="say" role="status"></p>
+  <form id="f"><input id="in" aria-label="ماذا نفذت؟" placeholder="نفذنا تجربة الخلية في المختبر" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">أضف</button></form>
+</div></footer>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="tools.js"></script><script src="evidence.js"></script><script src="evidence-page.js"></script><script src="sub.js"></script></body></html>

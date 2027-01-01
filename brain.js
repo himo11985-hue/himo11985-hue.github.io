@@ -36,6 +36,15 @@
     return o.title && o.goals.length && o.steps.length && o.check ? o : null;
   }
 
+  // شواهد الأداء: يصوغ ما قاله المعلم فقط. المعرّفات نفسها في evidence.js
+  const EVIDENCE = S({
+    item: T('عنصر التقييم: duty الواجبات الوظيفية والمناوبة، peers المجتمع المهني والدورات والزملاء، parents أولياء الأمور، ways إستراتيجيات التدريس، improve تحسين النتائج والعلاج والإثراء، plan خطة التعلم والتحضير، tech التقنيات والوسائل والتجارب، place البيئة التعليمية، manage الإدارة الصفية والسلوك، analyse تحليل النتائج والتشخيص، assess أساليب التقويم', ['duty', 'peers', 'parents', 'ways', 'improve', 'plan', 'tech', 'place', 'manage', 'analyse', 'assess']),
+    title: T('عنوان الشاهد في أقل من ثماني كلمات'), note: T('وصف رسمي من جملة إلى ثلاث بصيغة «تم تنفيذ»')
+  });
+  const EVIDENCE_SYS = c => BASE(c) + `
+المعلم يوثق عملاً نفذه ليضعه في ملف شواهد أدائه الوظيفي. صغ كلامه بالعربية الفصحى الرسمية واختر العنصر الأنسب.
+هذا توثيق رسمي: اكتب ما قاله المعلم وحده. لا تضف نتيجة ولا أثراً ولا عدداً ولا تاريخاً ولا اسماً ولا وسيلة لم يذكرها، ولا تمدح. إن كان كلامه قصيراً فليكن الوصف قصيراً.`;
+
   // أدوات الكتابة: لكل أداة مهمة واحدة واضحة
   const JOBS = {
     ticket: 'بطاقة خروج لآخر خمس دقائق من الحصة عن الدرس المذكور: قسم «للطلاب» فيه ثلاثة أسئلة قصيرة جداً متدرجة لا يكشف نصها الإجابة وسؤال رابع: ما الذي لم يتضح لك؟ ثم قسم «للمعلم» فيه الإجابات المتوقعة وماذا يفعل إن أخطأ أكثر الفصل.',
@@ -123,6 +132,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
     if (!text || now.length > 30000) throw fail('bad');
     if (b.mode === 'paper') return call(key, PAPER_SYS(c), [{ role: 'user', text: text + (now && '\n\nالورقة الحالية:\n' + now) }], PAPER, get);
     if (b.mode === 'prep') return call(key, PREP_SYS(c), [{ role: 'user', text: text + (now && '\n\nالتحضير الحالي:\n' + now) }], PREP, get, [...MODELS].reverse(), 'high');
+    if (b.mode === 'evidence') return call(key, EVIDENCE_SYS(c), [{ role: 'user', text }], EVIDENCE, get, [...MODELS].reverse());
     if (b.mode === 'tool') { if (!Object.hasOwn(JOBS, b.kind)) throw fail('bad'); return call(key, WRITE_SYS(c, b.kind), [{ role: 'user', text }], WRITE, get, [...MODELS].reverse(), 'high'); }
     const past = (Array.isArray(b.turns) ? b.turns : []).slice(-8).map(t => ({ role: t?.role === 'model' ? 'model' : 'user', text: str(t?.text, 2000) }));
     return call(key, THINK_SYS(c), [...past, { role: 'user', text }], THINK, get, [...MODELS].reverse());
@@ -159,6 +169,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
     if (!p) throw fail('bad');
     return p;
   }
+  const evidence = (text, c) => send({ mode: 'evidence', text, c: brief(c) }); // يفحصه Evidence.clean
   async function write(kind, text, c) {
     const p = written(await send({ mode: 'tool', kind, text, c: brief(c) }));
     if (!p) throw fail('bad');
@@ -172,6 +183,6 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
       week: w ? 'دروس أسبوعه: ' + w.lessons.map(l => l.lesson.title).join('، ') + '.' : '', lessons: ours ? Plan.LESSONS.map(l => l.title).join('، ') : '', final: Plan.nearFinal(date, region) };
   }
 
-  const api = { API, device, context, think, paper, prep, lesson, write, written, clean, call, serve, WHY, THINK, PAPER, THINK_SYS, PAPER_SYS };
+  const api = { API, device, context, think, paper, prep, lesson, write, written, evidence, EVIDENCE, clean, call, serve, WHY, THINK, PAPER, THINK_SYS, PAPER_SYS };
   if (typeof module !== 'undefined') module.exports = api; else root.Brain = api;
 })(globalThis);
