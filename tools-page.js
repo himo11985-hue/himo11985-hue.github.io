@@ -62,7 +62,7 @@ const letter = x => `السلام عليكم ورحمة الله وبركاته\
 function choose(k) { stop(); kind = k; on(document.querySelector(`[data-k=${k}]`)); $('which').hidden = true; $('write').after($('view')); $('view').innerHTML = ''; $('in').placeholder = ASK[k][0]; say(ASK[k][1]); }
 const plain = w => w.title + '\n\n' + w.parts.map(p => p.head + ':\n' + p.lines.map(l => '- ' + l).join('\n')).join('\n\n');
 async function write(t) {
-  if (busy) return;
+  if (busy) { $('in').value = t; return; }
   const who = Tools.named(t, Object.values(db.classes).flatMap(c => c.names));
   if (who) { say('في طلبك اسم من فصلك. احذفه، فالأسماء لا تُرسل إلى الذكاء.'); $('in').value = t; return; }
   busy = true; const k = kind; say('أكتبها، لحظات…');

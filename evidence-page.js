@@ -22,7 +22,7 @@ async function shrink(file) {
   return c.toDataURL('image/jpeg', .75);
 }
 async function add(t) {
-  if (busy) return;
+  if (busy) { $('in').value = t; say('لحظة، أحفظ الشاهد السابق.'); return; }
   if (/^\s*(اطبع|طباعه|طباعة)/.test(t)) return sheet();
   let names = []; try { names = Object.values(JSON.parse(localStorage.register).classes).flatMap(c => c.names); } catch {}
   if (Tools.named(t, names)) { say('في كلامك اسم من فصلك. احذفه، فالأسماء لا تُرسل إلى الذكاء.'); $('in').value = t; return; }
