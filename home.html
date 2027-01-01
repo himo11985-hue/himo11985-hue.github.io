@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>مساعد المعلم</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b"></head>
+<body>
+<main>
+  <section id="welcome" hidden>
+    <div class="hero">
+      <h1>قلها بصوتك، والمدرسة تمشي</h1>
+      <p>حضور حصتك، وتحضير أسبوعك، واختباراتك، وسجل طلابك في تطبيق واحد.</p>
+      <div class="talk" aria-label="مثال"><p class="ask">مين الغايب اليوم؟</p><p class="you">أحمد وفهد</p><p class="ask">اثنين غياب، والباقي حضور. أعتمد؟</p></div>
+    </div>
+    <p class="steps"><b>١ بياناتك</b><span>٢ ربط مدرستي</span></p>
+  </section>
+  <form id="setup">
+    <div class="two">
+      <label>أنت <select name="gender"><option value="m">معلم</option><option value="f">معلمة</option></select></label>
+      <label>تدرّس <select name="students"><option value="m">طلاباً</option><option value="f">طالبات</option></select></label>
+    </div>
+    <label>الاسم <input name="name" autocomplete="name"></label>
+    <label>المادة <input name="subject" list="subjects" required></label>
+    <datalist id="subjects"></datalist>
+    <label>الصف <select name="grade"></select></label>
+    <label>التقويم <select name="region"><option value="west">مكة والمدينة وجدة والطائف</option><option value="general">بقية مناطق المملكة</option></select></label>
+    <details><summary><h2>كليشة الاختبارات</h2><p class="soft">اختياري، ويمكن إكماله لاحقاً</p></summary><div class="body">
+      <label>إدارة التعليم <input name="office" placeholder="بمنطقة المدينة المنورة"></label>
+      <label>المدرسة <input name="school"></label>
+      <label>شعار آخر بدل شعار الوزارة <input name="logo" type="file" accept="image/*"></label>
+    </div></details>
+    <p><button class="go wide" id="next">التالي: ربط مدرستي</button></p>
+    <p class="soft">بياناتك تبقى على هذا الجهاز.</p>
+  </form>
+  <section id="desk" hidden>
+    <h1 id="hello"></h1>
+    <p id="sub" class="soft"></p>
+    <h2 id="dayname"></h2>
+    <ol class="day" id="day"></ol>
+    <a class="main-job" href="link.html"><b>حضور الطلاب بالصوت</b><span id="linked"></span></a>
+    <ul class="jobs">
+      <li><a href="week.html"><b>تحضير الأسبوع</b><span>الأهداف والأنشطة والخطة</span></a></li>
+      <li><a href="paper.html#exam"><b>اختبار</b><span>بالكليشة ونموذج الإجابة</span></a></li>
+      <li><a href="paper.html#sheet"><b>ورقة عمل</b><span>للطباعة أو واتساب</span></a></li>
+      <li><a href="register.html"><b>سجل الطلاب</b><span>الواجبات والمشاركات</span></a></li>
+    </ul>
+    <div id="install" class="note" hidden><p id="how"></p><button id="add" hidden>ثبّت التطبيق</button></div>
+    <details id="table"><summary><h2>جدول حصصي</h2><p class="soft">اضغط خانة الحصة لتحديدها، وتوزيع الدروس يُحسب منها</p></summary><div class="body"><table class="grid" id="grid"></table></div></details>
+    <p><button id="edit">تعديل بياناتي</button></p>
+    <p class="soft">يكتب الذكاء الأسئلة والتعاميم عبر خدمة جوجل. لا تذكر أسماء الطلاب في طلباتك له. الحضور والسجل لا يمران به.</p>
+  </section>
+</main>
+<footer class="bar" id="bar"><div>
+  <p id="say" role="status"></p>
+  <form id="f"><input id="in" aria-label="اكتب طلبك" placeholder="ورقة عمل عن فعل الأمر" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
+</div></footer>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="agent.js"></script><script src="home.js"></script></body></html>

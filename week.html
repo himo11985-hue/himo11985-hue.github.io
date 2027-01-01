@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أسبوعي الذكي</title>
+<link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b">
+</head>
+<body>
+<main>
+  <h1>أسبوعك جاهز</h1>
+  <p class="soft">لغتي الخالدة، أول متوسط، 1448.</p>
+  <p class="soft" id="when"></p>
+  <div class="tabs">
+    <button id="t1" class="on" aria-pressed="true">التحضير</button>
+    <button id="t2" aria-pressed="false">الخطة الأسبوعية</button>
+    <button id="t3" aria-pressed="false">خطة الفصل</button>
+    <button id="print">طباعة</button>
+  </div>
+  <div id="view"></div>
+</main>
+<footer class="bar"><div>
+  <p id="say" role="status">راجعت الأسبوع؟ قل لي وش نعدل، أو قل: اعتمد.</p>
+  <form id="f">
+    <input id="in" aria-label="اكتب أمرك" placeholder="أجّل درس الأحد" autocomplete="off">
+    <button id="mic" type="button">تكلّم</button>
+    <button class="go">نفّذ</button>
+  </form>
+</div></footer>
+<script src="voice.js"></script><script src="common.js"></script>
+<script src="week.js"></script>
+<script src="plan.js"></script>
+<script src="prep.js"></script>
+<script src="address.js"></script>
+<script src="week-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>الاختبارات وأوراق العمل</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b"></head>
+<body>
+<main>
+  <div class="no-print">
+    <h1>قل الدرس، وخذ الورقة</h1>
+    <p class="soft">اطلب بكلامك أي مادة ودرس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث». أو اختر من البنك الجاهز للغتي أول متوسط:</p>
+    <div class="tabs">
+      <select id="kind" aria-label="النوع"><option value="sheet">ورقة عمل</option><option value="exam">اختبار</option></select>
+      <select id="level" aria-label="المستوى"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select>
+      <select id="lesson" aria-label="الدرس"></select>
+      <select id="type" aria-label="نوع الأسئلة"><option value="">كل الأنواع</option><option value="tf">صح وخطأ</option><option value="mcq">اختيارات</option><option value="essay">مقالي</option></select>
+      <button class="go" id="make">جهّز من البنك</button>
+    </div>
+    <div class="tabs" id="out" hidden>
+      <button id="print">اطبع أو احفظ PDF</button><button id="key">نموذج الإجابة</button><button id="wa">أرسل لمجموعة واتساب</button><button id="each">أرسل لكل رقم</button><button id="copy">انسخ لمدرستي</button><button id="again">أسئلة غيرها</button>
+    </div>
+    <div class="tabs" id="fix" hidden>
+      <select id="scope" aria-label="نوع الاختبار"><option value="final">نهاية الفصل</option><option value="period">اختبار الفترة</option><option value="short">اختبار قصير</option></select>
+      <label>تاريخ الورقة <input id="date" type="date"></label>
+      <label>الزمن بالدقائق <input id="minutes" type="number" min="5" max="240" step="5"></label>
+      <p class="soft" id="dates"></p>
+    </div>
+    <section id="people" hidden>
+      <label for="nums">الأسماء وأرقام الجوال، كل اسم في سطر</label>
+      <textarea id="nums" placeholder="أحمد علي 05XXXXXXXX"></textarea>
+      <p class="soft">تبقى الأرقام على هذا الجهاز فقط.</p>
+      <p><button id="savenums">احفظ الأرقام</button></p>
+      <ul class="send" id="send"></ul>
+    </section>
+  </div>
+  <article id="sheet"></article>
+</main>
+<footer class="bar"><div>
+  <p id="say" role="status">قل مثلاً: ورقة عمل عن همزة الوصل.</p>
+  <form id="f"><input id="in" aria-label="اكتب طلبك" placeholder="اختبار سهل اختيارات عن فعل الأمر" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
+</div></footer>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="address.js"></script><script src="paper.js"></script><script src="paper-page.js"></script></body></html>

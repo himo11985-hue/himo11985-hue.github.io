@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ربط مدرستي</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b"></head>
+<body>
+<main>
+  <h1>اربط حسابك في مدرستي</h1>
+  <p class="soft" id="state"></p>
+
+  <section class="step"><h2>ادخل حسابك</h2>
+    <label>بريدك في مدرستي <input id="mail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@moe.gov.sa"></label>
+    <p class="lock">كلمة المرور تكتبها في صفحة الدخول الرسمية فقط. التطبيق لا يطلبها ولا يراها.</p>
+    <p><button class="go wide" id="enter">انسخ بريدي وافتح مدرستي</button></p>
+  </section>
+
+  <section class="step"><h2>أضف زر المساعد</h2>
+    <p>مرة واحدة فقط. بعدها يعمل المساعد داخل صفحات مدرستي.</p>
+    <div class="tabs" id="os"><button data-os="android">أندرويد</button><button data-os="ios">آيفون</button><button data-os="pc">كمبيوتر</button></div>
+    <p><button class="go wide" id="copy">انسخ زر المساعد</button></p>
+    <ol id="guide"></ol>
+  </section>
+
+  <section class="step"><h2>هات جدولك وأسماء طلابك</h2>
+    <ol>
+      <li>في مدرستي افتح الجدول الأسبوعي، وشغّل زر المساعد.</li>
+      <li>اضغط «انسخ بياناتي للتطبيق»، ثم ارجع هنا والصقها.</li>
+      <li>كرر ذلك في صفحة «قائمة الطلاب» لتصل الأسماء.</li>
+    </ol>
+    <p><button class="go wide" id="paste">الصق بيانات مدرستي</button></p>
+    <label id="manual" hidden>الصق هنا <textarea id="box"></textarea></label>
+    <p class="soft">الجدول والأسماء تُحفظ على هذا الجهاز وحده.</p>
+  </section>
+
+  <section class="step"><h2>وقت الحصة</h2>
+    <p>افتح صفحة الحضور في مدرستي، وشغّل زر المساعد، وقل أسماء الغائبين. لا يُحفظ شيء قبل موافقتك.</p>
+  </section>
+  <p><a class="btn wide" href="home.html">إلى الرئيسية</a></p>
+</main>
+<p id="toast" role="status"></p>
+<script src="voice.js"></script><script src="common.js"></script><script src="agent.js"></script><script src="link-page.js"></script></body></html>
