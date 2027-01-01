@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>مساعد المعلم</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#22306b"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>مساعد المعلم</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#12493b"></head>
 <body>
 <main>
   <section id="welcome" hidden>
-    <div class="hero">
+    <div class="hero board">
       <h1>قلها بصوتك، والمدرسة تمشي</h1>
       <p>حضور حصتك، وتحضير أسبوعك، واختباراتك، وسجل طلابك في تطبيق واحد.</p>
       <div class="talk" aria-label="مثال"><p class="ask">مين الغايب اليوم؟</p><p class="you">أحمد وفهد</p><p class="ask">اثنين غياب، والباقي حضور. أعتمد؟</p></div>
@@ -35,14 +35,21 @@
     <p id="trial" class="note" hidden><span></span> <a href="subscribe.html">الاشتراك</a></p>
     <h2 id="dayname"></h2>
     <ol class="day" id="day"></ol>
-    <a class="main-job" href="link.html"><b>حضور الطلاب بالصوت</b><span id="linked"></span></a>
+    <a class="main-job" href="link.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4"/></svg><b>حضور الطلاب بالصوت</b><span id="linked"></span></a>
+    <h2>قبل الحصة</h2>
     <ul class="jobs">
-      <li><a href="week.html"><b>تحضير الأسبوع</b><span>الأهداف والأنشطة والخطة</span></a></li>
-      <li><a href="paper.html#exam"><b>اختبار</b><span>بالكليشة ونموذج الإجابة</span></a></li>
-      <li><a href="paper.html#sheet"><b>ورقة عمل</b><span>للطباعة أو واتساب</span></a></li>
-      <li><a href="register.html"><b>سجل الطلاب</b><span>الواجبات والمشاركات</span></a></li>
-      <li><a href="tools.html"><b>أدوات الحصة</b><span>طالب عشوائي، مجموعات، مؤقت، بطاقة خروج، خطة علاجية</span></a></li>
-      <li><a href="evidence.html"><b>شواهد الأداء</b><span>صوّر عملك وقل ما هو، والملف يترتب على عناصر التقييم</span></a></li>
+      <li><a href="week.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg><b>التحضير</b><span>دروس كتابك بأهدافها وأنشطتها</span></a></li>
+      <li><a href="paper.html#sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg><b>ورقة عمل</b><span>للطباعة أو واتساب</span></a></li>
+      <li><a href="paper.html#exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8l1.500 1.500L13 6.500M9 14l1.500 1.500L13 12.500"/></svg><b>اختبار</b><span>بكليشة الوزارة ونموذج الإجابة</span></a></li>
+    </ul>
+    <h2>في الحصة</h2>
+    <ul class="jobs">
+      <li><a href="register.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14"/></svg><b>سجل الطلاب</b><span>الواجبات والمشاركات والغياب</span></a></li>
+      <li><a href="tools.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2M12 4a8.500 8.500 0 100 17 8.500 8.500 0 000-17zM10 2h4"/></svg><b>أدوات الحصة</b><span>طالب عشوائي، مجموعات، مؤقت، بطاقة خروج</span></a></li>
+    </ul>
+    <h2>بعد الحصة</h2>
+    <ul class="jobs">
+      <li><a href="evidence.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.500-2h5L16 7h4v12H4zM12 10a3 3 0 100 6 3 3 0 000-6z"/></svg><b>شواهد الأداء</b><span>صوّر عملك وقل ما هو، ويترتب على عناصر التقييم</span></a></li>
     </ul>
     <div id="install" class="note" hidden><p id="how"></p><button id="add" hidden>ثبّت التطبيق</button></div>
     <details id="table"><summary><h2>جدول حصصي</h2><p class="soft">اضغط خانة الحصة لتحديدها، وتوزيع الدروس يُحسب منها</p></summary><div class="body"><table class="grid" id="grid"></table></div></details>

@@ -38,6 +38,14 @@ const ICON = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/><
   if (location.protocol !== 'chrome-extension:') navigator.serviceWorker?.register('sw.js').catch(() => {});
 })();
 
+// السبورة: اليوم والتاريخ والمادة فوق العنوان، كما يكتبها المعلم في أول الحصة
+for (const h of document.querySelectorAll('main h1')) {
+  if (h.closest('.hero')) continue;
+  const b = document.createElement('header'), now = new Date(), d = o => now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-arab', o), row = (k, v) => `<div><dt>${k}:</dt><dd>${esc(v)}</dd></div>`;
+  b.className = 'board'; b.innerHTML = `<dl>${row('اليوم', d({ weekday: 'long' }))}${row('التاريخ', d({ day: 'numeric', month: 'numeric', year: 'numeric' }))}${h.id !== 'hello' && me.subject ? row('المادة', me.subject) : ''}</dl>`;
+  h.before(b); b.append(h); while (b.nextElementSibling?.matches('p.soft')) b.append(b.nextElementSibling);
+}
+
 // شريط الأمر أسفل كل شاشة: كلام أو كتابة
 function commandBar(run) {
   const $ = id => document.getElementById(id), SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;

@@ -39,13 +39,13 @@
   host.id = 'mualim-host'; host.dir = 'rtl'; host.lang = 'ar';
   const ui = host.attachShadow({ mode: 'open' });
   ui.innerHTML = `<style>
-    :host { all:initial } * { box-sizing:border-box; font-family:"Readex Pro","Segoe UI",Tahoma,sans-serif }
-    #open { position:fixed; bottom:20px; right:20px; z-index:2147483000; background:#ffe17d; color:#1c2340; border:2px solid #22306b; border-radius:12px; padding:12px 18px; font-size:16px; font-weight:700; cursor:pointer }
-    #panel { position:fixed; bottom:20px; right:20px; z-index:2147483001; width:min(380px, calc(100vw - 24px)); max-height:85vh; overflow:auto; background:#fff; color:#1c2340; border:2px solid #22306b; border-radius:14px; font-size:15px; line-height:1.7 }
-    [hidden] { display:none !important } header { background:#22306b; color:#fff; padding:8px 14px; display:flex; justify-content:space-between; align-items:center } header button { background:none; color:#fff; border:0 }
-    section { padding:12px 14px } #say { font-size:17px; font-weight:600; margin:0; min-height:30px } #heard { color:#59617f; margin:4px 0; min-height:24px }
-    .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px } button, a { font-size:15px; min-height:42px; border:1.5px solid #22306b; background:#fff; color:#22306b; border-radius:9px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center }
-    button:disabled { opacity:.45 } .go { background:#22306b; color:#fff } input { flex:1; min-width:0; font-size:15px; border:1.5px solid #d5daea; border-radius:9px; padding:8px } mark { background:#f9cfdb; padding:0 6px; border-radius:4px }
+    :host { all:initial } * { box-sizing:border-box; font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif }
+    #open { position:fixed; bottom:20px; right:20px; z-index:2147483000; background:#ffdc6b; color:#1b2420; border:2px solid #12493b; border-radius:12px; padding:12px 18px; font-size:16px; font-weight:700; cursor:pointer }
+    #panel { position:fixed; bottom:20px; right:20px; z-index:2147483001; width:min(380px, calc(100vw - 24px)); max-height:85vh; overflow:auto; background:#fff; color:#1b2420; border:2px solid #12493b; border-radius:14px; font-size:15px; line-height:1.7 }
+    [hidden] { display:none !important } header { background:#12493b; color:#fff; padding:8px 14px; display:flex; justify-content:space-between; align-items:center } header button { background:none; color:#fff; border:0 }
+    section { padding:12px 14px } #say { font-size:17px; font-weight:600; margin:0; min-height:30px } #heard { color:#54635a; margin:4px 0; min-height:24px }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px } button, a { font-size:15px; min-height:42px; border:1.5px solid #12493b; background:#fff; color:#12493b; border-radius:9px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center }
+    button:disabled { opacity:.45 } .go { background:#12493b; color:#fff } input { flex:1; min-width:0; font-size:15px; border:1.5px solid #cdd8d0; border-radius:9px; padding:8px } mark { background:#f7d5d0; padding:0 6px; border-radius:4px }
     :is(button, a, input):focus-visible { outline:3px solid #b57a00; outline-offset:2px }
   </style>
   <button id="open">مساعد المعلم</button>
