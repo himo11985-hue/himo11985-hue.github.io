@@ -16,11 +16,6 @@ function render() {
     ${x.photo ? `<p><img src="${x.photo}" alt="صورة: ${esc(x.title)}"></p>` : ''}<p><button data-del>احذف الشاهد</button></p></div>`).join('') || '<p>لا يوجد شاهد بعد.</p>'}</div></details>`; }).join('');
 }
 function draft(p) { photo = p; $('draft').hidden = !p; if (p) $('draft').querySelector('img').src = p; }
-async function shrink(file) {
-  const b = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 1280 / Math.max(b.width, b.height)), c = document.createElement('canvas');
-  c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .75);
-}
 async function add(t) {
   if (busy) { $('in').value = t; say('لحظة، أحفظ الشاهد السابق.'); return; }
   if (/^\s*(اطبع|طباعه|طباعة)/.test(t)) return sheet();

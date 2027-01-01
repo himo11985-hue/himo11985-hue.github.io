@@ -11,6 +11,22 @@ const me = Profile.load();
 const byGender = (m, f) => me.gender === 'f' ? f : m;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
+// اقتراحات فقط: خانة المادة تقبل أي مادة أخرى
+const SUBJECTS = ['القرآن الكريم والدراسات الإسلامية', 'لغتي الخالدة', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'اللغة الإنجليزية', 'اللغة الصينية', 'المهارات الرقمية', 'التربية الفنية', 'المهارات الحياتية والأسرية', 'التربية البدنية والدفاع عن النفس', 'التجويد', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الكفايات اللغوية', 'لغتي', 'القرآن الكريم', 'التوحيد', 'الفقه', 'الحديث', 'التفسير', 'علوم الأرض والفضاء', 'علم البيئة', 'الإحصاء', 'التقنية الرقمية', 'الذكاء الاصطناعي', 'التاريخ', 'الجغرافيا', 'التفكير الناقد', 'الإدارة المالية', 'القانون', 'علم النفس', 'اللياقة والثقافة الصحية', 'الدراسات الأدبية'];
+const GRADES = ['رياض الأطفال', ...['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'].map(x => x + ' الابتدائي'), ...['الأول', 'الثاني', 'الثالث'].map(x => x + ' المتوسط'), ...['الأول', 'الثاني', 'الثالث'].map(x => x + ' الثانوي')];
+// تبديل المادة والصف من أي شاشة، لمن يدرّس أكثر من مادة أو صف
+function subjectPicker(box) {
+  box.innerHTML = `<label>المادة <input id="subj" list="subjlist" value="${esc(me.subject)}"></label><datalist id="subjlist">${SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist><label>الصف <select id="grd">${GRADES.map(s => `<option${s === (me.grade || 'الأول المتوسط') ? ' selected' : ''}>${s}</option>`).join('')}</select></label>`;
+  box.onchange = () => { const s = document.getElementById('subj').value.trim(); if (!s) return; me.subject = s; me.grade = document.getElementById('grd').value; Profile.save(me); location.reload(); };
+}
+const isOurs = () => me.subject === 'لغتي الخالدة' && me.grade === 'الأول المتوسط'; // المنهج المبني كاملاً
+// يصغّر صورة الكاميرا قبل حفظها أو إرسالها
+async function shrink(file, max = 1280, q = .75) {
+  const b = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement('canvas');
+  c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+
 // التنقل أسفل كل شاشة، في متناول الإبهام
 const ICON = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 (() => {

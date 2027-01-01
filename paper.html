@@ -5,7 +5,8 @@
 <main>
   <div class="no-print">
     <h1>قل الدرس، وخذ الورقة</h1>
-    <p class="soft">اطلب بكلامك أي مادة ودرس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث». أو اختر من البنك الجاهز للغتي أول متوسط:</p>
+    <p class="soft" id="intro">اطلب بكلامك أي مادة ودرس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث». أو اختر من البنك الجاهز للغتي أول متوسط:</p>
+    <div class="two" id="subject"></div>
     <div class="tabs">
       <select id="kind" aria-label="النوع"><option value="sheet">ورقة عمل</option><option value="exam">اختبار</option></select>
       <select id="level" aria-label="المستوى"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select>
@@ -33,7 +34,7 @@
   <article id="sheet"></article>
 </main>
 <footer class="bar"><div>
-  <p id="say" role="status">قل مثلاً: ورقة عمل عن همزة الوصل.</p>
-  <form id="f"><input id="in" aria-label="اكتب طلبك" placeholder="اختبار سهل اختيارات عن فعل الأمر" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
+  <p id="say" role="status">قل: ورقة عمل عن، ثم عنوان درسك.</p>
+  <form id="f"><input id="in" aria-label="اكتب طلبك" placeholder="اختبار قصير عن درس…" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
 </div></footer>
-<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="address.js"></script><script src="paper.js"></script><script src="paper-page.js"></script><script src="sub.js"></script></body></html>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="address.js"></script><script src="paper.js"></script><script src="books.js"></script><script src="paper-page.js"></script><script src="sub.js"></script></body></html>

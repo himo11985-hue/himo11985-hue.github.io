@@ -5,6 +5,14 @@ let paper = null, req = null, key = false, used = [];
 try { used = JSON.parse(localStorage.usedQuestions || '[]'); } catch {}
 $('lesson').innerHTML = '<option value="">كل الدروس</option>' + Paper.LESSONS.map((l, i) => `<option value="${i}">${l.title}</option>`).join('');
 
+subjectPicker($('subject'));
+// غير لغتي أول متوسط: الدروس من فهرس المعلم، والأسئلة يكتبها الذكاء
+const TOC = Books.get(me);
+if (!isOurs()) {
+  $('intro').innerHTML = 'اطلب بكلامك أي درس، وعدّل بعدها: «خله أصعب»، «غيّر السؤال الثالث».' + (TOC.length ? ' أو اختر من دروس كتابك:' : ' لتختار دروسك من قائمة، <a href="lesson.html">صوّر فهرس كتابك</a> مرة واحدة.');
+  $('lesson').innerHTML = TOC.map(t => `<option>${esc(t)}</option>`).join(''); $('make').textContent = 'اكتب الورقة';
+  for (const id of ['kind', 'level', 'lesson', 'type', 'make']) $(id).hidden = !TOC.length;
+}
 const today = Brain.context(me, TermPlan).today.slice(-10), region = me.region || 'west';
 $('date').value = TermPlan.schoolDay(today, region);
 const MINUTES = { final: 120, period: 45, short: 45 };
@@ -58,12 +66,13 @@ async function ask(t, fresh) {
     show(p, p.say + (p.dropped ? ` حذفت ${ar(p.dropped)} فقرة لم تكن سليمة.` : '') + byGender(' كتبها الذكاء، فراجعها قبل الطباعة.', ' كتبها الذكاء، فراجعيها قبل الطباعة.'), true);
   } catch (e) {
     if (!e.code) throw e;
-    const r = Paper.parse(t), ours = (!me.subject || me.subject === 'لغتي الخالدة') && (!me.grade || me.grade === 'الأول المتوسط');
+    const r = Paper.parse(t), ours = isOurs();
     if (ours && (r.kind || r.lessons.length)) make({ ...r, text: t, kind: r.kind || 'sheet' }, true, e.code === 'none' ? '' : e.message + ' ');
     else { $('say').textContent = e.message; if (e.code === 'none') Voice.play(['lesson']); }
   } finally { busy = false; $('sheet').classList.remove('wait'); }
 }
-$('make').onclick = () => make(fromForm());
+const pickText = id => $(id).selectedOptions[0].textContent;
+$('make').onclick = () => isOurs() ? make(fromForm()) : ask(`${$('kind').value === 'sheet' ? 'ورقة عمل' : 'اختبار قصير'} عن درس «${pickText('lesson')}»، المستوى ${pickText('level')}` + ($('type').value ? `، الأسئلة ${pickText('type')} فقط` : ''), true);
 $('again').onclick = () => req ? make(req) : ask(last + '\nاكتب أسئلة مختلفة عن الورقة الحالية.');
 $('date').onchange = $('minutes').onchange = render;
 $('scope').onchange = e => { paper.scope = e.target.value; $('minutes').value = MINUTES[paper.scope]; render(); };

@@ -5,6 +5,17 @@
 <main>
   <h1>قل عنوان الدرس، وخذ تحضيره</h1>
   <p class="soft" id="about"></p>
+  <div class="two no-print" id="subject"></div>
+  <details class="no-print" id="book"><summary><h2>دروس كتابي</h2><p class="soft" id="bookinfo"></p></summary><div class="body">
+    <div id="toc"></div>
+    <div id="bookedit">
+      <p>صوّر صفحة الفهرس من كتابك، وأنقل لك عناوين الدروس. الفهرس الطويل يحتاج أكثر من صورة.</p>
+      <div class="tabs"><label class="btn go file">صوّر الفهرس<input id="photo" type="file" accept="image/*"></label></div>
+      <label>الدروس، كل درس في سطر <textarea id="names"></textarea></label>
+      <p><button id="savebook">احفظ الدروس</button></p>
+    </div>
+    <p><button id="editbook" hidden>عدّل القائمة</button></p>
+  </div></details>
   <div class="tabs" id="tools" hidden><button id="print">اطبع أو احفظ PDF</button></div>
   <div id="view"></div>
 </main>
@@ -12,4 +23,4 @@
   <p id="say" role="status"></p>
   <form id="f"><input id="in" aria-label="عنوان الدرس أو التعديل" autocomplete="off"><button id="mic" type="button">تكلّم</button><button class="go">نفّذ</button></form>
 </div></footer>
-<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="lesson-page.js"></script><script src="sub.js"></script></body></html>
+<script src="voice.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="brain.js"></script><script src="books.js"></script><script src="lesson-page.js"></script><script src="sub.js"></script></body></html>
