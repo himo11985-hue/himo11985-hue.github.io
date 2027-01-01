@@ -27,7 +27,8 @@
   });
   const PREP_SYS = c => BASE(c) + `
 اكتب تحضير درس واحد لمادة «${c.subject}» للصف ${c.grade}، حسب عنوان الدرس الذي يذكره. إن أُعطيت تحضيراً حالياً فعدّل المطلوب فقط وأعد التحضير كاملاً.
-المحتوى صحيح علمياً ومناسب للعمر، محدد بهذا الدرس لا عبارات عامة. لا تنسخ نص الكتاب، ولا تذكر أرقام صفحات ولا أرقام أنشطة من الكتاب.`;
+المحتوى صحيح علمياً ومناسب للعمر، محدد بهذا الدرس لا عبارات عامة. لا تنسخ نص الكتاب، ولا تذكر أرقام صفحات ولا أرقام أنشطة من الكتاب.
+راجع إملاء كل جملة ونحوها ومعناها قبل الإرجاع. في say اذكر الدرس الذي حضّرته وما يُراجع فقط، ولا تقل إنك جهزت عروضاً أو وسائل أو صوراً.`;
   // يقبل التحضير إن اكتملت أركانه
   function lesson(p) {
     const s = x => typeof x === 'string' ? x.trim() : '', l = x => (Array.isArray(x) ? x : []).map(s).filter(Boolean);
@@ -79,7 +80,7 @@ ${c.lessons ? '- دروس كتابه في هذا الفصل بالترتيب: ' 
     for (const m of models) {
       let r;
       try {
-        r = await get(URL(m), { method: 'POST', signal: AbortSignal.timeout(35000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({
+        r = await get(URL(m), { method: 'POST', signal: AbortSignal.timeout(52000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] }, contents: turns.map(t => ({ role: t.role, parts: [{ text: t.text }] })),
           generationConfig: { responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: { thinkingLevel: 'low' } } }) });
       } catch { last = 'net'; continue; }
