@@ -77,10 +77,12 @@ $('setup').onsubmit = async e => {
 };
 // يأخذ الحصص من جدول مدرستي إن فتحه المعلم من قبل، ولا يمس تعديله اليدوي إلا عند تغيير بياناته
 async function pull() {
-  const lessons = (await globalThis.chrome?.storage?.local.get('lessons'))?.lessons;
-  if (!lessons?.length || Object.keys(me.table).length) return;
-  const got = Books.adopt(lessons, await Books.subjects()); if (!got.teach.length) return;
-  Object.assign(me, got); useClass(me.teach[0]); render(); ready(); $('say').textContent = `أخذت موادك وصفوفك من جدول مدرستي: ${me.teach.length}.`;
+  let d = null; try { d = JSON.parse(localStorage.madrasati || 'null'); } catch {}
+  const lessons = d?.lessons || (await globalThis.chrome?.storage?.local.get('lessons'))?.lessons;
+  if (d?.roster && Object.keys(d.roster).length) localStorage.roster = JSON.stringify(d.roster); // يأخذها السجل
+  if (!lessons?.length || (!d && Object.keys(me.table).length)) { delete localStorage.madrasati; return; }
+  const got = Books.adopt(lessons, await Books.subjects()); delete localStorage.madrasati; if (!got.teach.length) return;
+  Object.assign(me, got); useClass(me.teach[0]); pick = me.teach.map(t => ({ ...t })); grades = new Set(pick.map(t => t.grade)); choose(); render(); ready(); $('say').textContent = `أخذت موادك وصفوفك من جدول مدرستي: ${me.teach.length}.`;
 }
 // التثبيت: أندرويد بزر، وآيفون من قائمة المشاركة
 if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && location.protocol !== 'chrome-extension:') {
@@ -108,3 +110,4 @@ commandBar(async t => {
 });
 render(); if (me.teach.length) ready(); pull();
 if (location.hash === '#table') { $('table').open = true; $('table').scrollIntoView(); }
+if (globalThis.Native) { $('joinbox').hidden = false; $('join').onclick = Native.school; $('install').remove(); }

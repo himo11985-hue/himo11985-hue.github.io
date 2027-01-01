@@ -27,6 +27,20 @@
     if (has(/تحضير|حضر|خطه|درس|دروس/)) return { do: 'prep' };
     return { do: null };
   }
+  const clean = x => (x?.textContent || '').replace(/\s+/g, ' ').trim();
+  // حصص الجدول الأسبوعي
+  function grid(doc) {
+    const t = doc.querySelector('.teacherSchedule table'); if (!t) return [];
+    return [...t.rows].slice(1).flatMap(r => [...r.cells].map((c, n) => ({ d: WEEK.indexOf(clean(r.cells[0])), n, subject: clean(c.querySelector('h2')), grade: clean(c.querySelector('small')) })).filter(x => x.n && x.d >= 0 && x.subject));
+  }
+  const cards = doc => [...doc.querySelectorAll('.card')].map(c => ({ name: clean(c.querySelector('h5.card-title')), grade: clean(c.querySelector('li span')) })).filter(s => s.name && /^الصف /.test(s.grade));
+  // أسماء الطلاب من كل الصفحات. يرمي خطأ إن نقصت صفحة: قائمة ناقصة أسوأ من القديمة
+  async function students(doc, get) {
+    const all = cards(doc), out = {};
+    for (const u of new Set([...doc.querySelectorAll('.pagination a[href*="PageNumber"]')].map(a => a.getAttribute('href')))) all.push(...cards(await get(u)));
+    for (const s of all) if (!(out[s.grade] ||= []).includes(s.name)) out[s.grade].push(s.name);
+    return out;
+  }
   // بيانات مدرستي من الحافظة: يقبل الشكل المعروف فقط
   function unpack(text) {
     let d; try { d = JSON.parse(text); } catch { return null; }
@@ -36,6 +50,6 @@
     const roster = {}; for (const [g, list] of Object.entries(d.roster || {})) if (str(g) && Array.isArray(list)) { const names = list.filter(str).slice(0, 400); if (names.length) roster[g] = names; }
     return lessons.length || Object.keys(roster).length ? { lessons, roster } : null;
   }
-  const api = { unpack, WEEK, ORD, period, current, next, intent };
+  const api = { grid, students, unpack, WEEK, ORD, period, current, next, intent };
   if (typeof module !== 'undefined') module.exports = api; else root.Agent = api;
 })(this);

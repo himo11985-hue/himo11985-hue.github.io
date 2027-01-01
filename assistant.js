@@ -164,20 +164,14 @@
     setTimeout(() => { if (mine === turn) { step({ step: 'attend', n: p.n, daily: location.href, seen: p.link.href }); location.href = p.link.href; } }, 2500);
   }
   // صفحة «قائمة الطلاب»: الأسماء والصفوف فقط للسجل، وتبقى على الجهاز. البقية (البريد وغيره) لا تُقرأ
-  const cards = d => [...d.querySelectorAll('.card')].map(c => ({ name: c.querySelector('h5.card-title')?.textContent.replace(/\s+/g, ' ').trim(), grade: c.querySelector('li span')?.textContent.trim() })).filter(s => s.name && /^الصف /.test(s.grade || ''));
   async function roster() {
-    const all = cards(document), pages = new Set([...document.querySelectorAll('.pagination a[href*="PageNumber"]')].map(a => a.href));
-    try { for (const url of pages) { const r = await fetch(url); if (!r.ok) throw r; all.push(...cards(new DOMParser().parseFromString(await r.text(), 'text/html'))); } }
-    catch { return; } // قائمة ناقصة أسوأ من القديمة
-    const out = {}; for (const s of all) (out[s.grade] ||= new Set()).add(s.name);
-    await globalThis.chrome?.storage?.local.set({ roster: Object.fromEntries(Object.entries(out).map(([g, n]) => [g, [...n]])) });
-    return all.length;
+    const get = async u => { const r = await fetch(u); if (!r.ok) throw r; return new DOMParser().parseFromString(await r.text(), 'text/html'); };
+    try { await globalThis.chrome?.storage?.local.set({ roster: await Agent.students(document, get) }); } catch {}
   }
   // يعمل وحده عند فتح الصفحة
   function wake() {
     if (/\/MyStudents$/i.test(location.pathname)) roster();
-    const grid = document.querySelector('.teacherSchedule table'); // الجدول الأسبوعي: منه تُعبأ حصص المعلم وحدها
-    if (grid) globalThis.chrome?.storage?.local.set({ lessons: [...grid.rows].slice(1).flatMap(r => [...r.cells].map((c, n) => ({ d: Agent.WEEK.indexOf(r.cells[0].innerText.trim()), n, subject: c.querySelector('h2')?.innerText.trim(), grade: c.querySelector('small')?.innerText.trim() })).filter(x => x.n && x.d >= 0 && x.subject)) });
+    const lessons = Agent.grid(document); if (lessons.length) globalThis.chrome?.storage?.local.set({ lessons }); // الجدول الأسبوعي: منه تُعبأ حصص المعلم وحدها
     const s = step(), show = () => { $('open').hidden = true; $('panel').hidden = false; idle(); };
     if (rows().length) { if (s.step === 'attend') { step({ ...s, step: '' }); show(); $('start').click(); } else step({ seen: s.seen }); return; }
     if (!isDaily()) { if (s.step === 'verify') { show(); say('check'); setTimeout(() => { location.href = s.daily; }, 4000); } return; }
@@ -208,7 +202,7 @@
     try { await navigator.clipboard.writeText(JSON.stringify({ mualim: 1, lessons: d.lessons, roster: d.roster })); say([], false, 'نُسخت. ارجع إلى التطبيق واضغط «الصق بيانات مدرستي».'); }
     catch { say([], false, 'المتصفح منع النسخ. اضغط الزر مرة أخرى.'); }
   };
-  $('export').hidden = !globalThis.MUALIM_BASE;
+  $('export').hidden = !globalThis.MUALIM_BASE || !!globalThis.MUALIM_IN;
   $('start').onclick = () => {
     list = rows(); names = list.map(r => r.name); c = Match.start(); silent = 0;
     for (const id of ['all', 'ok']) $(id).hidden = false;

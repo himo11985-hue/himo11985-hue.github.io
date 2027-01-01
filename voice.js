@@ -1,4 +1,33 @@
 // صوت المساعد: جمل ثابتة مسجّلة في voice/ بصوت سعودي (Google AI Studio، صوت Koda). الأسماء لا تُنطق ولا تُرسل لأحد، بل تظهر على الشاشة.
+// داخل تطبيق أندرويد: السمع والطباعة والحفظ وفتح الروابط يقوم بها الجوال
+if (/ MualimApp\//.test(globalThis.navigator?.userAgent || '')) (function (root) {
+  const tell = (what, o) => prompt('mualim', JSON.stringify({ do: what, ...o }));
+  let cur = null;
+  root.SpeechRecognition = root.webkitSpeechRecognition = class {
+    start() { cur = this; tell('mic', { lang: this.lang, part: !!this.interimResults }); }
+    stop() { if (cur === this) { cur = null; tell('hush'); } }
+    abort() { this.stop(); }
+  };
+  root.__mic = (kind, data) => {
+    const r = cur; if (!r) return;
+    if (kind === 'error') { cur = null; r.onerror?.({ error: data }); r.onend?.(); return; }
+    const one = data.map(transcript => ({ transcript, confidence: 1 })); one.isFinal = kind === 'final';
+    if (one.isFinal) cur = null;
+    r.onresult?.({ resultIndex: 0, results: [one] }); if (one.isFinal) r.onend?.();
+  };
+  root.print = () => tell('print');
+  root.open = u => { tell('open', { url: new URL(u, location.href).href }); return null; };
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!this.download || !this.href.startsWith('blob:')) return click.call(this);
+    fetch(this.href).then(r => r.blob()).then(b => { const f = new FileReader(); f.onload = () => tell('save', { name: this.download, data: f.result.split(',')[1] }); f.readAsDataURL(b); });
+  };
+  root.Native = {
+    school: () => tell('school', { who: { profile: JSON.parse(localStorage.profile || '{}'), device: localStorage.device } }),
+    got: d => { localStorage.madrasati = d; location.href = 'home.html'; } // تأخذها الرئيسية
+  };
+})(globalThis);
+
 (function (root) {
   const LINES = {
     hi_m: 'يا هلا والله بالأستاذ.', hi_f: 'يا هلا والله بالأستاذة.',
