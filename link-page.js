@@ -22,17 +22,12 @@ const button = () => {
 };
 $('copy').onclick = () => put(button(), 'نُسخ الزر. أكمل الخطوات التالية.');
 
-$('mail').value = me.mail || '';
-$('mail').onchange = () => { me.mail = $('mail').value.trim(); Profile.save(me); };
-$('enter').onclick = () => {
-  if (me.mail) navigator.clipboard?.writeText(me.mail).catch(() => {});
-  open('https://schools.madrasati.sa/', '_blank', 'noopener');
-};
+$('enter').onclick = () => open('https://schools.madrasati.sa/', '_blank', 'noopener');
 
 function state() {
   let n = 0; try { n = Object.values(JSON.parse(localStorage.register || '{}').classes || {}).filter(c => c.names.length).length + Object.keys(JSON.parse(localStorage.roster || '{}')).length; } catch {}
   const s = Object.keys(me.table).length;
-  $('state').textContent = s || n ? `وصل إلى التطبيق: ${[s && `${s} حصة في الأسبوع`, n && `أسماء ${n} من الفصول`].filter(Boolean).join('، ')}.` : 'أربع خطوات، وكلها من جوالك.';
+  $('state').textContent = s || n ? `وصل إلى التطبيق: ${[s && `${s} حصة في الأسبوع`, n && `أسماء ${n} من الفصول`].filter(Boolean).join('، ')}.` : 'التطبيق يعمل كاملاً دون ربط. ادخل مدرستي متى احتجتها.';
 }
 async function take(text) {
   const d = Agent.unpack(text); if (!d) { note('هذه ليست بيانات مدرستي. انسخها من زر المساعد أولاً.'); return; }

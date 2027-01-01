@@ -49,7 +49,7 @@ function render(editing) {
   $('sub').textContent = me.teach.length > 1 ? `موادك وصفوفك ${me.teach.length}، ودروسها جاهزة.` : me.teach.length ? `${me.subject}، ${me.grade}` : '';
   $('dayname').textContent = (now.getDay() > 4 ? 'حصصك يوم ' : 'حصصك اليوم، ') + DAYS[d];
   $('day').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(p => { const on = me.table[d + '-' + p]; return `<li class="${on ? 'on' : ''}">${p}${on ? `<small>${esc(shortClass(on))}</small>` : '<span class="sr">فارغة</span>'}</li>`; }).join('');
-  $('linked').textContent = Object.keys(me.table).length ? 'افتح مدرستي وقل أسماء الغائبين' : 'اربط مدرستي أولاً، أو عبّئ جدولك بالأسفل';
+  $('linked').textContent = 'قل أسماء الغائبين، ويُرصدون في سجلك';
   $('say').textContent = byGender('قل لي وش تحتاج اليوم.', 'قولي لي وش تحتاجين اليوم.');
   $('grid').innerHTML = `<tr><th>الحصة</th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr>` + [1, 2, 3, 4, 5, 6, 7].map(p => `<tr><td>${p}</td>${DAYS.map((d, i) => `<td><button type="button" data-s="${i}-${p}" aria-label="${d} الحصة ${p}" aria-pressed="${!!me.table[i + '-' + p]}">${me.table[i + '-' + p] ? esc(shortClass(me.table[i + '-' + p])) : ''}</button></td>`).join('')}</tr>`).join('');
 }
@@ -101,9 +101,10 @@ commandBar(async t => {
   else if (r.do === 'paper') location.href = 'paper.html#' + encodeURIComponent(r.text || t);
   else if (r.do === 'prep') location.href = 'week.html';
   else if (r.do === 'notice' && r.text) { $('say').innerHTML = esc(r.text) + ` <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(r.text)}">أرسله بواتساب</a>`; Voice.play(['notice']); }
-  else if (r.do === 'attend') $('say').textContent = 'الحضور يعمل داخل مدرستي: افتح صفحة الحصة وشغّل زر المساعد.';
+  else if (r.do === 'attend') location.href = 'register.html';
   else if (r.do === 'answer') $('say').textContent = r.say;
   else if (r.do === 'next') $('say').textContent = 'أعرف حصتك القادمة عند فتح الجدول اليومي في مدرستي.';
   else { $('say').textContent = (r.why || '') + 'ما فهمت عليك. جرّب: ورقة عمل ومعها عنوان درسك، أو اختبار سهل اختيارات، أو تحضير الأسبوع.'; Voice.play(['help']); }
 });
 render(); if (me.teach.length) ready(); pull();
+if (location.hash === '#table') { $('table').open = true; $('table').scrollIntoView(); }

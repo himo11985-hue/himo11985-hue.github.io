@@ -1,25 +1,26 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ربط مدرستي</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#12493b"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>مدرستي</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#12493b"></head>
 <body>
 <main>
-  <h1>اربط حسابك في مدرستي</h1>
+  <h1>مدرستي</h1>
   <p class="soft" id="state"></p>
-
-  <section class="step"><h2>ادخل حسابك</h2>
-    <label>بريدك في مدرستي <input id="mail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@moe.gov.sa"></label>
-    <p class="lock">كلمة المرور تكتبها في صفحة الدخول الرسمية فقط. التطبيق لا يطلبها ولا يراها.</p>
-    <p><button class="go wide" id="enter">انسخ بريدي وافتح مدرستي</button></p>
-  </section>
-
-  <section class="step"><h2>أضف زر المساعد</h2>
+  <p><button class="go wide" id="enter">افتح مدرستي</button></p>
+  <p class="soft">تفتح صفحة الدخول الرسمية، وجوالك يقدر يحفظ بريدك وكلمة المرور فيها.</p>
+  <ul class="jobs">
+    <li><a href="register.html"><b>الغياب بالصوت</b><span>قل أسماء الغائبين، ويرصدهم التطبيق في سجلك</span></a></li>
+    <li><a href="home.html#table"><b>جدول حصصي</b><span>اضغط خانة الحصة حتى يظهر صفك</span></a></li>
+    <li><a href="register.html#edit"><b>أسماء طلابي</b><span>الصق القائمة مرة واحدة</span></a></li>
+  </ul>
+  <details><summary><h2>المساعد داخل صفحات مدرستي</h2><p class="soft">اختياري، ويحتاج إعداداً مرة واحدة</p></summary><div class="body">
+  <section><h2>أضف زر المساعد</h2>
     <p>مرة واحدة فقط. بعدها يعمل المساعد داخل صفحات مدرستي.</p>
     <div class="tabs" id="os"><button data-os="android">أندرويد</button><button data-os="ios">آيفون</button><button data-os="pc">كمبيوتر</button></div>
     <p><button class="go wide" id="copy">انسخ زر المساعد</button></p>
     <ol id="guide"></ol>
   </section>
 
-  <section class="step"><h2>هات جدولك وأسماء طلابك</h2>
+  <section><h2>هات جدولك وأسماء طلابك</h2>
     <ol>
       <li>في مدرستي افتح الجدول الأسبوعي، وشغّل زر المساعد.</li>
       <li>اضغط «انسخ بياناتي للتطبيق»، ثم ارجع هنا والصقها.</li>
@@ -30,9 +31,8 @@
     <p class="soft">الجدول والأسماء تُحفظ على هذا الجهاز وحده.</p>
   </section>
 
-  <section class="step"><h2>وقت الحصة</h2>
-    <p>افتح صفحة الحضور في مدرستي، وشغّل زر المساعد، وقل أسماء الغائبين. لا يُحفظ شيء قبل موافقتك.</p>
-  </section>
+    <p>بعدها افتح صفحة الحضور في مدرستي، وشغّل زر المساعد، وقل أسماء الغائبين. لا يُحفظ شيء قبل موافقتك.</p>
+  </div></details>
   <p><a class="btn wide" href="home.html">إلى الرئيسية</a></p>
 </main>
 <p id="toast" role="status"></p>
