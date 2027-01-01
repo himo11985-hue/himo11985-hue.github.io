@@ -37,7 +37,7 @@ async function ready() {
   $('classes').innerHTML = rows.join('');
   // درس كل صف يُجهّز وحده ليفتحه المعلم مكتوباً
 const line = todo.filter(([c, t]) => !Books.has(c, t)).slice(0, 12);
-  await Promise.all([1, 2, 3].map(async () => { for (let x; x = line.shift();) try { await Books.prepare(...x, Brain, TermPlan); } catch { line.length = 0; } }));
+  await Promise.all([1, 2].map(async () => { for (let x; x = line.shift();) try { await Books.prepare(...x, Brain, TermPlan); } catch { line.length = 0; } }));
 }
 $('classes').onclick = e => { const t = me.teach[e.target.dataset.i]; if (t) useClass(t); };
 

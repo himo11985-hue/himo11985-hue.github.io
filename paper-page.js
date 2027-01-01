@@ -20,7 +20,7 @@ $('date').value = TermPlan.schoolDay(today, region);
 const MINUTES = { final: 120, period: 45, short: 45 };
 const clock = m => m === 120 ? 'ساعتان' : m === 60 ? 'ساعة' : ar(m) + ' دقيقة';
 function render() {
-  const p = paper, exam = p.kind === 'exam', date = $('date').value || today, t = TermPlan.term(date, region), h = TermPlan.hijri(date);
+  const p = paper, exam = p.kind === 'exam', date = $('date').value || today, now = TermPlan.term(date, region), t = p.term ? { ...now, name: p.term } : now, h = TermPlan.hijri(date);
   const ORDER = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'], grade = p.grade || me.grade || 'الأول المتوسط', dots = '................', red = x => key ? `<b class="red">${x}</b>` : '';
   const day = new Date(date + 'T12:00:00').toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long' });
   $('sheet').innerHTML = `<div class="page">
@@ -64,7 +64,7 @@ async function ask(t, fresh, lib) {
   try {
     // الورقة الحالية تُرسل مع الطلب ليعدّل عليها: «خله أصعب»، «غيّر السؤال الثالث»
     const p = await Brain.paper(t, Brain.context(me, TermPlan), fresh ? null : paper, lib);
-    req = null; p.round = Paper.scope(t, 0).round;
+    req = null; p.round = Paper.scope(t, 0).round; p.term = lib ? ['', 'الأول', 'الثاني'][$('term').value] : fresh ? undefined : paper?.term;
     show(p, p.say + (p.dropped ? ` حذفت ${ar(p.dropped)} فقرة لم تكن سليمة.` : '') + byGender(' كتبها الذكاء، فراجعها قبل الطباعة.', ' كتبها الذكاء، فراجعيها قبل الطباعة.'), true);
   } catch (e) {
     if (!e.code) throw e;

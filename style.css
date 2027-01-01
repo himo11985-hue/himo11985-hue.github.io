@@ -22,7 +22,7 @@ button.on, button.go, .btn.go { background:var(--ink); color:#fff } button:activ
 :is(button, a, input, select, textarea, summary):focus-visible { outline:3px solid #b57a00; outline-offset:2px }
 input, select { font:inherit; width:100%; min-height:46px; border:1px solid #9fb0a5; border-radius:5px; background:#fff; color:var(--text); padding:8px 12px }
 label { display:block; margin-top:12px; font-weight:500 }
-.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 } .tabs select { width:auto; flex:1 1 130px } .tabs label { display:flex; align-items:center; gap:8px } .tabs label input { width:auto }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 } .tabs select { width:auto; max-width:100%; min-width:0; flex:1 1 130px } #lesson { flex-basis:100% } .tabs label { display:flex; align-items:center; gap:8px } .tabs label input { width:auto }
 .wide { width:100% } .two { display:grid; grid-template-columns:1fr 1fr; gap:12px } .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
 

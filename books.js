@@ -34,8 +34,11 @@
 
   const preps = () => read('lessons', '[]');
   const has = (me, t, list = preps()) => list.some(l => l.subject === me.subject && l.grade === me.grade && (l.from === t || l.title === t));
-  async function prepare(me, t, Brain, Plan) {
-    const { say, ...l } = await Brain.prep(t, Brain.context(me, Plan), null, 1);
+  // حصة الذكاء المجانية محدودة بالدقيقة، فينتظر ثم يعيد
+  async function prepare(me, t, Brain, Plan, wait = 20000) {
+    let l;
+    for (let n = 0; !l; n++) try { l = await Brain.prep(t, Brain.context(me, Plan), null, 1); } catch (e) { if (e.code !== 'quota' || n === 2) throw e; await new Promise(r => setTimeout(r, wait)); }
+    delete l.say;
     localStorage.lessons = JSON.stringify([{ ...l, subject: me.subject, grade: me.grade, from: t }, ...preps().filter(x => !(x.subject === me.subject && x.grade === me.grade && x.from === t))].slice(0, 80));
   }
 
