@@ -18,6 +18,6 @@ addEventListener('load', () => { $('termend').textContent = 'حتى ' + Sub.say(
 $('activate').onsubmit = async e => {
   e.preventDefault(); const b = e.submitter || $('activate').querySelector('button'); b.disabled = true; $('codesay').textContent = 'أتحقق من الرمز…';
   try { const d = await Sub.ask({ mode: 'use', code: $('codein').value }); $('codesay').textContent = `تم التفعيل. اشتراكك سارٍ حتى ${Sub.say(d.until)}.`; $('codein').value = ''; Sub.paint(); }
-  catch (x) { $('codesay').textContent = x.code === 'code' ? 'الرمز غير صحيح، أو استُعمل على ثلاثة أجهزة. راجعه أو راسلنا في واتساب.' : x.code === 'limit' ? 'محاولات كثيرة اليوم. حاول غداً أو راسلنا في واتساب.' : 'تعذر الاتصال. راجع الإنترنت وحاول مرة أخرى.'; }
+  catch (x) { $('codesay').textContent = x.code === 'code' ? 'الرمز غير صحيح، أو يعمل على جهاز آخر واكتملت مرات نقله. راسلنا في واتساب.' : x.code === 'limit' ? 'محاولات كثيرة اليوم. حاول غداً أو راسلنا في واتساب.' : 'تعذر الاتصال. راجع الإنترنت وحاول مرة أخرى.'; }
   b.disabled = false;
 };

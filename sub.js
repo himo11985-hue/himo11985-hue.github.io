@@ -32,11 +32,11 @@
     if (gate) return;
     for (const x of document.body.children) x.inert = true;
     const g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'gatet');
-    g.innerHTML = `<div><h1 id="gatet" tabindex="-1">${s.paid ? 'انتهى اشتراكك' : 'انتهت فترتك المجانية'}</h1><p>انتهت ${say(s.until)}. بياناتك وسجلك محفوظة على جهازك، وترجع كما هي بعد الاشتراك.</p><p><a class="btn go wide" href="subscribe.html">اشترك الآن</a></p><p><a class="btn wide" href="subscribe.html#code">عندي رمز تفعيل</a></p></div>`;
+    g.innerHTML = `<div><h1 id="gatet" tabindex="-1">${s.moved ? 'اشتراكك يعمل على جهاز آخر' : s.paid ? 'انتهى اشتراكك' : 'انتهت فترتك المجانية'}</h1><p>${s.moved ? 'الاشتراك لجهاز واحد. لإرجاعه إلى هذا الجهاز، اكتب رمزك من جديد. ' : `انتهت ${say(s.until)}. `}بياناتك وسجلك محفوظة على جهازك، وترجع كما هي بعد الاشتراك.</p><p><a class="btn go wide" href="subscribe.html">اشترك الآن</a></p><p><a class="btn wide" href="subscribe.html#code">عندي رمز تفعيل</a></p></div>`;
     document.body.append(g); document.getElementById('gatet').focus();
   }
   Sub.paint = paint;
   // تبدأ الفترة بعد أن يكتب المعلم بياناته، لا عند مجرد فتح الرابط
-  Sub.refresh = async () => { paint(); const s = read(); if (!Profile.load().subject || (s && open(s) && Date.now() - s.at < 36e5)) return; try { await Sub.ask({ mode: 'sub' }); } catch {} paint(); };
+  Sub.refresh = async () => { paint(); const s = read(); if (!Profile.load().subject || (s && open(s) && Date.now() - s.at < 6e5)) return; try { await Sub.ask({ mode: 'sub' }); } catch {} paint(); };
   Sub.refresh();
 })(globalThis);
