@@ -24,7 +24,7 @@
   function clean(x) {
     if (!x || !ITEMS.some(i => i.id === x.item) || !isDay(x.date)) return null;
     const title = str(x.title, 120); if (!title) return null;
-    return { id: /^[\w-]{1,40}$/.test(x.id) ? x.id : crypto.randomUUID(), item: x.item, title, note: str(x.note, 1200), date: x.date, photo: typeof x.photo === 'string' && x.photo.length < 3e6 && PHOTO.test(x.photo) ? x.photo : null };
+    return { id: typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) ? x.id : crypto.randomUUID(), item: x.item, title, note: str(x.note, 1200), date: x.date, photo: typeof x.photo === 'string' && x.photo.length < 3e6 && PHOTO.test(x.photo) ? x.photo : null };
   }
   const missing = list => ITEMS.filter(i => !list.some(x => x.item === i.id));
   const api = { ITEMS, guess, clean, missing };

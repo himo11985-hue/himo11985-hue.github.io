@@ -1,6 +1,6 @@
 // شاشة شواهد الأداء. الصور والشواهد في قاعدة المتصفح على جهاز المعلم.
 const $ = id => document.getElementById(id), ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-const say = t => { $('say').textContent = t; }, today = () => new Date().toLocaleDateString('en-CA'), FULL = 'لم يُحفظ الشاهد: مساحة الجهاز ممتلئة.';
+const say = t => { $('say').textContent = t; }, today = () => new Date().toLocaleDateString('en-CA'), FULL = 'لم يُحفظ الشاهد. قد تكون مساحة الجهاز ممتلئة.';
 let list = [], photo = null, busy = false, opened = null, db;
 const store = (mode, fn) => new Promise((ok, no) => { const t = db.transaction('items', mode), r = fn(t.objectStore('items')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
 const put = x => store('readwrite', s => s.put(x));
@@ -9,7 +9,7 @@ const of = id => list.filter(x => x.item === id).sort((a, b) => a.date.localeCom
 
 function render() {
   const left = Evidence.missing(list);
-  $('state').innerHTML = `<mark>${ar(11 - left.length)} من ١١ عنصراً</mark> لها شاهد` + (left.length ? '' : '، والملف مكتمل العناصر.');
+  $('state').innerHTML = (list.length ? `<mark>${ar(11 - left.length)} من ١١ عنصراً</mark> لها شاهد` : 'لا توجد شواهد بعد. ابدأ بصورة واحدة.') + (left.length ? '' : '، والملف مكتمل العناصر.');
   $('list').innerHTML = Evidence.ITEMS.map(i => { const L = of(i.id); return `<details data-i="${i.id}"${opened === i.id ? ' open' : ''}><summary><span class="count">${L.length ? ar(L.length) : '—'}</span><h2>${i.name}</h2><p class="soft">${ar(i.weight)}٪. ${L.length ? '' : 'مثل: ' + i.hint}</p></summary><div class="body">${L.map(x => `<div class="proof" data-id="${x.id}">
     <label>العنوان <input data-k="title" value="${esc(x.title)}" maxlength="120"></label><label>الوصف <textarea data-k="note" maxlength="1200">${esc(x.note)}</textarea></label>
     <div class="two"><label>التاريخ <input data-k="date" type="date" value="${x.date}"></label><label>العنصر <select data-k="item">${Evidence.ITEMS.map(o => `<option value="${o.id}"${o.id === x.item ? ' selected' : ''}>${o.name}</option>`).join('')}</select></label></div>
@@ -56,7 +56,7 @@ function sheet() {
   $('sheet').innerHTML = `<div class="page"><div class="head"><div>المملكة العربية السعودية<br>وزارة التعليم<br>إدارة التعليم ${esc(me.office || dots)}<br>${school}${esc(me.school || dots)}</div>
     <div><img src="${esc(me.logo || 'moe.png')}" alt="شعار وزارة التعليم"></div><div>${byGender('المعلم', 'المعلمة')}: ${esc(me.name || dots)}<br>المادة: ${esc(me.subject || dots)}<br>العام الدراسي: ${ar(t.year)}هـ</div></div>
     <div class="title">ملف شواهد الأداء الوظيفي</div>
-    <table><thead><tr><th class="n">م</th><th>عنصر التقييم</th><th>الوزن</th><th>عدد الشواهد</th></tr></thead><tbody>${Evidence.ITEMS.map((i, n) => `<tr><td class="n">${ar(n + 1)}</td><td>${i.name}</td><td>${ar(i.weight)}٪</td><td>${ar(of(i.id).length)}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th class="n">م</th><th>عنصر التقييم</th><th>الوزن</th><th>عدد الشواهد</th></tr></thead><tbody>${Evidence.ITEMS.map((i, n) => `<tr><td class="n">${ar(n + 1)}</td><td>${i.name}</td><td>${ar(i.weight)}٪</td><td>${of(i.id).length ? ar(of(i.id).length) : '—'}</td></tr>`).join('')}</tbody></table>
     ${Evidence.ITEMS.map((i, n) => of(i.id).length ? `<h3>${ar(n + 1)}. ${i.name}</h3>` + of(i.id).map(x => `<div class="one"><b>${esc(x.title)}</b> <span>(${hijri(x.date)})</span><p>${esc(x.note)}</p>${x.photo ? `<img src="${x.photo}" alt="">` : ''}</div>`).join('') : '').join('')}
     <div class="who"><span>توقيع ${byGender('المعلم', 'المعلمة')}: <i></i></span><span>توقيع ${byGender('مدير', 'مديرة')} المدرسة: .................</span></div></div>`;
   say('الملف جاهز للطباعة أو الحفظ PDF.');
