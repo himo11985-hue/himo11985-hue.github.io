@@ -24,20 +24,25 @@ $('subs').onclick = e => {
 $('subs').onchange = e => { const g = e.target.dataset.other, v = e.target.value.trim().slice(0, 60); if (g && v) { add(v, g); choose(); } };
 Books.subjects().then(x => { idx = x; choose(); }).catch(() => choose());
 
-// بطاقة لكل مادة وصف: درس الأسبوع وتحضيره وورقته واختباره وسجله
+// بطاقة لكل مادة وصف، ثم يحضّر الوكيل دروس الأسبوع كلها وحده ويعرض ما أنجزه
+let run = 0;
 async function ready() {
-  const todo = [], n = Books.termNow(TermPlan, today, me.region); $('soon').textContent = TermPlan.days(today, me.region, n)[0] > today ? 'جاهز لك لبداية الفصل ' + (n === 1 ? 'الأول' : 'الثاني') : 'جاهز لك هذا الأسبوع';
-  const rows = await Promise.all(me.teach.map(async (t, i) => {
-    const c = { ...me, ...t }; let week = [];
-    try { week = Books.now(c, await Books.load(c, n), TermPlan, today); } catch {}
-    if (week[0] && !(t.subject === 'لغتي الخالدة' && t.grade === 'الأول المتوسط')) todo.push([c, week[0]]);
-    const go = (u, n) => `<a class="btn" data-i="${i}" href="${u}">${n}</a>`;
-    return `<article><h3>${esc(t.subject)}، ${esc(t.grade)}</h3><p>${week.length ? esc(week[0]) + (week.length > 1 ? `<span class="soft"> ثم ${esc(week[1])}</span>` : '') : 'اكتب عنوان الدرس ويُجهّز لك'}</p><div class="tabs">${go('week.html', 'التحضير')}${go('paper.html#sheet', 'ورقة عمل')}${go('paper.html#exam', 'اختبار')}${go('register.html', 'السجل')}</div></article>`;
-  }));
-  $('classes').innerHTML = rows.join('');
-  // درس كل صف يُجهّز وحده ليفتحه المعلم مكتوباً
-const line = todo.filter(([c, t]) => !Books.has(c, t)).slice(0, 12);
-  await Promise.all([1, 2].map(async () => { for (let x; x = line.shift();) try { await Books.prepare(...x, Brain, TermPlan); } catch { line.length = 0; } }));
+  const me1 = ++run, n = Books.termNow(TermPlan, today, me.region), next = TermPlan.days(today, me.region, n)[0] > today;
+  $('soon').textContent = next ? 'دروس بداية الفصل ' + (n === 1 ? 'الأول' : 'الثاني') : 'دروس هذا الأسبوع';
+  const rows = await Promise.all(me.teach.map(async t => { const c = { ...me, ...t }; try { return [c, Books.now(c, await Books.load(c, n), TermPlan, today)]; } catch { return [c, []]; } }));
+  if (me1 !== run) return;
+  const go = (i, u, n) => `<a class="btn" data-i="${i}" href="${u}">${n}</a>`;
+  const done = ([c, t]) => Books.has(c, t), all = Books.queue(rows);
+  const cards = () => { $('classes').innerHTML = rows.map(([c, week], i) => `<article><h3>${esc(c.subject)}، ${esc(c.grade)}</h3>${week.length ? `<ul class="week">${week.map(t => `<li>${done([c, t]) ? '<b>جاهز</b>' : '<i>ينتظر</i>'} ${esc(t)}</li>`).join('')}</ul>` : '<p>اكتب عنوان الدرس ويُجهّز لك</p>'}<div class="tabs">${go(i, 'lesson.html', 'التحضير')}${go(i, 'paper.html#sheet', 'ورقة عمل')}${go(i, 'paper.html#exam', 'اختبار')}${go(i, 'register.html', 'السجل')}</div></article>`).join(''); };
+  const tell = stop => {
+    const k = all.filter(done).length, end = k === all.length; $('agent').hidden = !all.length; $('bar1').max = all.length; $('bar1').value = k; $('bar1').hidden = end;
+    $('did').textContent = end ? (k === 1 ? 'حضّرت لك درسك' : `حضّرت لك كل دروسك: ${k}`) : `حضّرت ${k} من ${all.length}`;
+    $('left').textContent = end ? byGender('راجعها واعتمدها، أو قل لي ما تغيّره.', 'راجعيها واعتمديها، أو قولي لي ما تغيّرينه.') : stop ? 'توقفت مؤقتاً: ' + stop + ' أكمل الباقي عند فتح التطبيق.' : 'أكمل الباقي الآن، ولا يلزمك الانتظار.';
+  };
+  cards(); tell();
+  const line = all.filter(x => !done(x)).slice(0, 20); let stop = ''; // حد الجهاز اليومي 60 طلباً، فيبقى للمعلم أكثره
+  await Promise.all([1, 2].map(async () => { for (let x; me1 === run && (x = line.shift());) try { await Books.prepare(x[0], x[1], Brain, TermPlan); if (me1 === run) { cards(); tell(); } } catch (e) { line.length = 0; stop = e.code ? e.message : 'ذاكرة الجوال ممتلئة.'; } }));
+  if (me1 === run && all.some(x => !done(x))) tell(stop || 'اكتفيت بعشرين درساً اليوم.');
 }
 $('classes').onclick = e => { const t = me.teach[e.target.dataset.i]; if (t) useClass(t); };
 
@@ -46,10 +51,9 @@ function render(editing) {
   $('welcome').hidden = !!me.teach.length; $('setup').hidden = set; $('desk').hidden = $('bar').hidden = !set;
   $('next').textContent = me.teach.length ? 'احفظ بياناتي' : 'جهّز كل شيء';
   $('hello').textContent = byGender('حيّاك الله', 'حيّاكِ الله') + (me.name ? ` ${byGender('أستاذ', 'أستاذة')} ${me.name}` : '');
-  $('sub').textContent = me.teach.length > 1 ? `موادك وصفوفك ${me.teach.length}، ودروسها جاهزة.` : me.teach.length ? `${me.subject}، ${me.grade}` : '';
+  $('sub').textContent = me.teach.length > 1 ? `موادك وصفوفك ${me.teach.length}` : me.teach.length ? `${me.subject}، ${me.grade}` : '';
   $('dayname').textContent = (now.getDay() > 4 ? 'حصصك يوم ' : 'حصصك اليوم، ') + DAYS[d];
   $('day').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(p => { const on = me.table[d + '-' + p]; return `<li class="${on ? 'on' : ''}">${p}${on ? `<small>${esc(shortClass(on))}</small>` : '<span class="sr">فارغة</span>'}</li>`; }).join('');
-  $('linked').textContent = 'قل أسماء الغائبين، ويُرصدون في سجلك';
   $('say').textContent = byGender('قل لي وش تحتاج اليوم.', 'قولي لي وش تحتاجين اليوم.');
   $('grid').innerHTML = `<tr><th>الحصة</th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr>` + [1, 2, 3, 4, 5, 6, 7].map(p => `<tr><td>${p}</td>${DAYS.map((d, i) => `<td><button type="button" data-s="${i}-${p}" aria-label="${d} الحصة ${p}" aria-pressed="${!!me.table[i + '-' + p]}">${me.table[i + '-' + p] ? esc(shortClass(me.table[i + '-' + p])) : ''}</button></td>`).join('')}</tr>`).join('');
 }

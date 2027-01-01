@@ -34,6 +34,8 @@
 
   const preps = () => read('lessons', '[]');
   const has = (me, t, list = preps()) => list.some(l => l.subject === me.subject && l.grade === me.grade && (l.from === t || l.title === t));
+  // ترتيب عمل الوكيل: الدرس الأول لكل صف، ثم الثاني لكل صف، حتى لا ينتظر صف صفاً. rows: [[المعلم والمادة، دروس الأسبوع]]
+  const queue = rows => rows.flatMap(([c, week]) => week.map((t, i) => [c, t, i])).sort((a, b) => a[2] - b[2]);
   // حصة الذكاء المجانية محدودة بالدقيقة، فينتظر ثم يعيد
   async function prepare(me, t, Brain, Plan, wait = 20000) {
     let l;
@@ -54,6 +56,6 @@
     }
     return { teach, table };
   }
-  const api = { key, get, set, parse, subjects, load, flat, termNow, week, now, preps, has, prepare, adopt };
+  const api = { key, get, set, parse, subjects, load, flat, termNow, week, now, preps, has, queue, prepare, adopt };
   if (typeof module !== 'undefined') module.exports = api; else root.Books = api;
 })(globalThis);

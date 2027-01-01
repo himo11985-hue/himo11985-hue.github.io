@@ -5,9 +5,9 @@
 <main>
   <section id="welcome" hidden>
     <div class="hero board">
-      <h1>قلها بصوتك، والمدرسة تمشي</h1>
-      <p>حضور حصتك، وتحضير أسبوعك، واختباراتك، وسجل طلابك في تطبيق واحد.</p>
-      <div class="talk" aria-label="مثال"><p class="ask">مين الغايب اليوم؟</p><p class="you">أحمد وفهد</p><p class="ask">اثنين غياب، والباقي حضور. أعتمد؟</p></div>
+      <h1>اربط مرة، وأسبوعك محضّر</h1>
+      <p>وكيلك يعرف جدولك ومنهجك، ويحضّر دروس كل صفوفك قبل أن تطلب.</p>
+      <div class="talk" aria-label="مثال"><p class="ask">حضّرت لك دروس الأسبوع لكل صفوفك.</p><p class="you">ورقة عمل عن النسبة المئوية</p><p class="ask">تفضّل، جاهزة للطباعة.</p></div>
     </div>
   </section>
   <form id="setup">
@@ -34,13 +34,14 @@
     <h1 id="hello"></h1>
     <p id="sub" class="soft"></p>
     <p id="trial" class="note" hidden><span></span> <a href="subscribe.html">الاشتراك</a></p>
-    <h2 id="dayname"></h2>
-    <ol class="day" id="day"></ol>
-    <a class="main-job" href="register.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4"/></svg><b>حضور الطلاب بالصوت</b><span id="linked"></span></a>
+    <section id="agent" class="agent" hidden><p role="status"><b id="did"></b><span id="left"></span></p><progress id="bar1" aria-label="ما حُضّر من دروس الأسبوع"></progress></section>
     <h2 id="soon"></h2>
     <div id="classes"></div>
+    <h2 id="dayname"></h2>
+    <ol class="day" id="day"></ol>
     <h2>في الحصة</h2>
     <ul class="jobs">
+      <li><a href="register.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4"/></svg><b>حضور الطلاب بالصوت</b><span>قل أسماء الغائبين، ويُرصدون في سجلك</span></a></li>
       <li><a href="register.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14"/></svg><b>سجل الطلاب</b><span>الواجبات والمشاركات والغياب</span></a></li>
       <li><a href="tools.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2M12 4a8.500 8.500 0 100 17 8.500 8.500 0 000-17zM10 2h4"/></svg><b>أدوات الحصة</b><span>طالب عشوائي، مجموعات، مؤقت، بطاقة خروج</span></a></li>
     </ul>
