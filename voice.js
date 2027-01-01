@@ -25,7 +25,10 @@ if (globalThis.MUALIM_IN || / MualimApp\//.test(globalThis.navigator?.userAgent 
     fetch(this.href).then(r => r.blob()).then(b => { const f = new FileReader(); f.onload = () => tell('save', { name: this.download, data: f.result.split(',')[1] }); f.readAsDataURL(b); });
   };
   root.Native = {
-    school: () => tell('school', { who: { profile: JSON.parse(localStorage.profile || '{}'), device: localStorage.device } }),
+    school: o => tell('school', { who: { profile: JSON.parse(localStorage.profile || '{}'), device: localStorage.device, ...(o?.go && { go: o.go, at: Date.now() }) } }),
+    start: () => root.Native.school({ go: 'attend' }),
+    bells: list => tell('bells', { list }),
+    bell: d => { localStorage.bellnew = d; root.ring?.(); }, // أوقات الحصص كما في مدرستي
     got: d => { localStorage.madrasati = d; location.href = 'home.html'; } // تأخذها الرئيسية
   };
 })(globalThis);

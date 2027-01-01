@@ -159,7 +159,7 @@
     const list = isToday() ? schedule() : [], p = n ? list.find(p => p.n === n) : Agent.current(list, minutes());
     if (!p?.link) return say('noclass', false, n ? `الحصة ${Agent.ORD[n - 1]} ليست في جدول اليوم.` : '');
     say('open', false, `الحصة ${Agent.ORD[p.n - 1]}.`);
-    if (globalThis.MUALIM_BASE) $('heard').textContent = 'بعد فتح الصفحة شغّل زر المساعد مرة أخرى.';
+    if (globalThis.MUALIM_BASE && !globalThis.MUALIM_IN) $('heard').textContent = 'بعد فتح الصفحة شغّل زر المساعد مرة أخرى.';
     const mine = turn; // «إغلاق» قبل الانتقال يلغيه
     setTimeout(() => { if (mine === turn) { step({ step: 'attend', n: p.n, daily: location.href, seen: p.link.href }); location.href = p.link.href; } }, 2500);
   }
@@ -178,11 +178,12 @@
     const list = schedule(), p = Agent.current(list, minutes());
     if (isToday() && globalThis.chrome?.storage) chrome.storage.local.get('sched').then(x => chrome.storage.local.set({ daily: location.href,
       sched: { ...x.sched, [new Date().getDay()]: list.map(({ n, from, to }) => ({ n, from, to })) } }));
+    if (isToday() && list.length) globalThis.MUALIM_BELL?.(list.map(({ n, from }) => ({ n, from })));
     if (s.step === 'verify') {
       step({ seen: list.find(p => p.n === s.n)?.link?.href }); show();
       return say(list.find(p => p.n === s.n)?.done ? mf('saved') : 'unsaved', false, `الحصة ${Agent.ORD[s.n - 1]}.`);
     }
-    if (s.step === 'open') { step({}); show(); return enter(s.n); }
+    if (s.step === 'open') { step({}); show(); return !s.n && isToday() && p?.done ? say([], false, `الحصة ${Agent.ORD[p.n - 1]}: حضورها مرصود في مدرستي.`) : enter(s.n); }
     // مرة واحدة لكل حصة، حتى لا يعيد المعلم إليها إن رجع للجدول
     if (me.auto !== false && isToday() && p?.link && !p.done && s.seen !== p.link.href) { show(); enter(); }
   }

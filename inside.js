@@ -9,9 +9,16 @@
     return { mualim: 1, lessons, roster };
   }
   const get = async u => { const r = await fetch(u, { credentials: 'same-origin' }); if (!r.ok) throw new Error(r.status); return new DOMParser().parseFromString(await r.text(), 'text/html'); };
+  // بدأ المعلم الحصة من التطبيق أو التنبيه: إلى الجدول اليومي، ومنه يدخل المساعد الحصة الحالية. مرة واحدة لكل ضغطة
+  function toClass(id, daily) {
+    const P = root.MUALIM_IN; if (P?.go !== 'attend' || sessionStorage.mualimGo === String(P.at) || !id && !daily) return false;
+    sessionStorage.mualimGo = P.at; sessionStorage['mualim-agent'] = JSON.stringify({ step: 'open' });
+    if (daily) return true;
+    tell('status', { text: 'أفتح حصتك…' }); location.href = '/Teacher/TimeTable/Index/' + id; return true;
+  }
   async function start() {
-    if (sessionStorage.mualimRead) return;
     const id = school([...document.querySelectorAll('a[href]')].map(a => a.href));
+    if (toClass(id, !!document.querySelector('td.event-time')) || (id && sessionStorage.mualimRead)) return;
     if (!id) {
       // بطاقة مدرسة واحدة: يفتحها. وأكثر من واحدة يختار المعلم
       const homes = /\/Dashboards\/Schools/i.test(location.pathname) ? [...document.querySelectorAll('a, button')].filter(x => x.textContent.trim() === 'الصفحة الرئيسية') : [];
@@ -31,5 +38,6 @@
   const KEY = 'mualim-data', all = () => { try { return JSON.parse(sessionStorage[KEY] || '{}'); } catch { return {}; } };
   (root.chrome ||= {}).storage = { local: { async get() { return all(); }, async set(o) { sessionStorage[KEY] = JSON.stringify({ ...all(), ...o }); }, async remove(k) { const d = all(); delete d[k]; sessionStorage[KEY] = JSON.stringify(d); } } };
   root.chrome.storage.local.set({ profile: P.profile || {} });
+  root.MUALIM_BELL = list => tell('bell', { data: JSON.stringify(list) });
   start();
 })(globalThis);

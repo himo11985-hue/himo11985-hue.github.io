@@ -27,6 +27,7 @@ Books.subjects().then(x => { idx = x; choose(); }).catch(() => choose());
 // بطاقة لكل مادة وصف، ثم يحضّر الوكيل دروس الأسبوع كلها وحده ويعرض ما أنجزه
 let run = 0;
 async function ready() {
+  globalThis.ring?.();
   const me1 = ++run, n = Books.termNow(TermPlan, today, me.region), next = TermPlan.days(today, me.region, n)[0] > today;
   $('soon').textContent = next ? 'دروس بداية الفصل ' + (n === 1 ? 'الأول' : 'الثاني') : 'دروس هذا الأسبوع';
   const rows = await Promise.all(me.teach.map(async t => { const c = { ...me, ...t }; try { return [c, Books.now(c, await Books.load(c, n), TermPlan, today)]; } catch { return [c, []]; } }));
@@ -61,7 +62,7 @@ $('grid').onclick = e => {
   const s = e.target.dataset.s; if (!s) return;
 const at = me.teach.findIndex(t => classKey(t) === me.table[s]) + 1; // فارغة، ثم كل صف بدوره
   if (me.teach[at]) me.table[s] = classKey(me.teach[at]); else delete me.table[s];
-  mySlots(); Profile.save(me); e.target.textContent = me.table[s] ? shortClass(me.table[s]) : ''; e.target.setAttribute('aria-pressed', !!me.table[s]);
+  mySlots(); Profile.save(me); globalThis.ring?.(); e.target.textContent = me.table[s] ? shortClass(me.table[s]) : ''; e.target.setAttribute('aria-pressed', !!me.table[s]);
 };
 $('edit').onclick = () => { render(true); scrollTo(0, 0); };
 // المعلمة تدرّس طالبات غالباً، ويبقى الاختيار مفتوحاً لمعلمات الصفوف الأولية
@@ -115,4 +116,16 @@ commandBar(async t => {
 });
 render(); if (me.teach.length) ready(); pull();
 if (location.hash === '#table') { $('table').open = true; $('table').scrollIntoView(); }
-if (globalThis.Native) { $('joinbox').hidden = false; $('join').onclick = Native.school; }
+if (globalThis.Native) {
+  $('joinbox').hidden = false; $('join').onclick = Native.school; $('begin').onclick = Native.start; $('lesson').hidden = false;
+  document.querySelector('.jobs a[href="register.html"]').onclick = e => { e.preventDefault(); Native.start(); }; // في التطبيق يُرصد الحضور في مدرستي نفسها
+  // تنبيه عند بداية كل حصة
+  globalThis.ring = () => {
+    let known = {}; try { known = Bell.merge(JSON.parse(localStorage.bell || '{}'), JSON.parse(localStorage.bellnew || '[]')); localStorage.bell = JSON.stringify(known); } catch {}
+    const slots = Object.keys(me.table).length, l = Bell.list(me.table, known, new Date(), me.region || 'west', TermPlan); Native.bells(l);
+    $('first').hidden = !slots || !!l.length; $('nextbell').textContent = !slots ? 'اربط مدرستي أو عبّئ جدول حصصك ليصلك تنبيه عند كل حصة.' : l.length ? 'يصلك تنبيه عند بداية كل حصة. القادم: ' + new Date(l[0].at).toLocaleString('ar-SA-u-ca-gregory', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) + '.' : 'لأنبّهك عند بداية كل حصة:';
+  };
+  $('at1').onchange = e => { const [h, m] = e.target.value.split(':').map(Number); if (h >= 0) { localStorage.bell = JSON.stringify(Bell.merge({}, [{ n: 1, from: h * 60 + m }])); ring(); } };
+  ring();
+  if (/[?&]go=class/.test(location.search)) { history.replaceState(null, '', 'home.html'); Native.start(); }
+}
